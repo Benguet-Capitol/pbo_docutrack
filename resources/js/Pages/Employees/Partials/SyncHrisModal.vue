@@ -21,7 +21,7 @@
                         <li>keeps an employee whose HRIS ID changed (e.g. casual to permanent) as the same record, with their leaves and slips;</li>
                         <li>leaves deleted employees as they are.</li>
                     </ul>
-                    <p class="text-gray-500 dark:text-gray-400">It can take a minute. This sync also runs automatically on the 1st of every month.</p>
+                    <p class="text-gray-500 dark:text-gray-400">It can take a minute. This sync also runs automatically every Monday.</p>
                 </div>
 
                 <div class="flex items-center justify-center gap-3 p-6 border-t-2 border-gray-200 rounded-b-lg dark:border-gray-600 bg-gray-50 dark:bg-gray-800">

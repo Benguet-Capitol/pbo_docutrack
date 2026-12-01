@@ -59,7 +59,7 @@ Old backups are pruned after a manual run too, using the same `BACKUP_KEEP_DAYS`
    ```
 
    Then run `php artisan config:clear` (or `config:cache`).
-2. Make sure the scheduler runs every minute. It already has to for the monthly HRIS sync.
+2. Make sure the scheduler runs every minute. It already has to for the weekly HRIS sync.
    - **Windows Task Scheduler:** a task running `php D:\xampp\htdocs\pbo-mbm\artisan schedule:run` every minute.
    - **Linux cron:** `* * * * * cd /path/to/pbo-mbm && php artisan schedule:run >> /dev/null 2>&1`
 3. Run it once by hand and check that the zip appears in `BACKUP_PATH` (see [Running a backup by hand](#running-a-backup-by-hand)):

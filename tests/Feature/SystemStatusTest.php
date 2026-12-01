@@ -63,7 +63,7 @@ class SystemStatusTest extends TestCase
         $this->artisan('employees:sync-hris')->assertFailed();
 
         $this->assertSame('failed', $this->jobStatus('hris_sync')['status']);
-        $this->assertStringContainsString('Monthly sync failed', $this->jobStatus('hris_sync')['message']);
+        $this->assertStringContainsString('Weekly sync failed', $this->jobStatus('hris_sync')['message']);
     }
 
     public function test_old_runs_are_trimmed(): void

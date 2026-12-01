@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** The monthly HRIS sync (employees:sync-hris): adds, updates, and marks employees who left as separated */
+/** The weekly HRIS sync (employees:sync-hris): adds, updates, and marks employees who left as separated */
 class HrisSyncTest extends TestCase
 {
     use RefreshDatabase;

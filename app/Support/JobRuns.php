@@ -14,9 +14,9 @@ class JobRuns
 {
     /** Each job: its label and how long after a success it counts as overdue */
     public const JOBS = [
-        // Weekly (Mondays): overdue once a Monday is missed, with a day to spare
+        // Both weekly (Mondays): overdue once a Monday is missed, with a day to spare
         'backup' => ['label' => 'Weekly backup', 'overdue_after_hours' => 24 * 8],
-        'hris_sync' => ['label' => 'HRIS employee sync', 'overdue_after_hours' => 24 * 33],
+        'hris_sync' => ['label' => 'HRIS employee sync', 'overdue_after_hours' => 24 * 8],
     ];
 
     /** Runs kept per job (older ones are removed) */

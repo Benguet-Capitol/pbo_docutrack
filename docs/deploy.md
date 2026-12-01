@@ -152,7 +152,7 @@ Run `php artisan config:cache` again after any later `.env` change.
 
 ### 8. Scheduler and backups
 
-The weekly backup (Mondays, 1:00 AM) and the monthly HRIS sync (1st of the month, 2:00 AM) run only if `schedule:run` runs every minute.
+The weekly backup (Mondays, 1:00 AM) and the weekly HRIS sync (Mondays, 2:00 AM) run only if `schedule:run` runs every minute.
 
 **Windows: Task Scheduler**
 

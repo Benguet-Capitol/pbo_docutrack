@@ -147,7 +147,7 @@ class EmployeeController extends Controller
     }
 
     /**
-     * Sync from HRIS button (the same sync also runs monthly: employees:sync-hris)
+     * Sync from HRIS button (the same sync also runs weekly: employees:sync-hris)
      */
     public function syncHris(HrisEmployeeSync $sync): JsonResponse
     {

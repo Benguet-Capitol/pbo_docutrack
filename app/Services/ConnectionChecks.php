@@ -48,7 +48,7 @@ class ConnectionChecks
     {
         $config = config('services.hris');
 
-        return self::probe('HRIS', 'Employees: the monthly sync and "Sync from HRIS" on the Employees page.', $config['url'] ?? null, (bool) ($config['key'] ?? null), 'HRIS_URL / HRIS_KEY',
+        return self::probe('HRIS', 'Employees: the weekly sync and "Sync from HRIS" on the Employees page.', $config['url'] ?? null, (bool) ($config['key'] ?? null), 'HRIS_URL / HRIS_KEY',
             function () use ($config) {
                 $response = Http::timeout(min(20, (int) ($config['timeout'] ?? 15)))->connectTimeout(5)->acceptJson()->withHeaders(['X-API-KEY' => $config['key']])
                     ->get(rtrim($config['url'], '/') . '/' . ltrim($config['employees_endpoint'], '/'));

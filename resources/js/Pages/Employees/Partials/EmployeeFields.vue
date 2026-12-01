@@ -90,7 +90,7 @@
             <input type="checkbox" v-model="formData.detailed_to_pbo" class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:bg-gray-700 dark:border-gray-600" />
             <span class="text-xs text-gray-700 dark:text-gray-300">
                 Detailed to PBO
-                <span class="block text-[11px] text-gray-500 dark:text-gray-400">Counts as PBO staff in Leaves, slips, Locator Chart, etc. The monthly HRIS sync keeps this.</span>
+                <span class="block text-[11px] text-gray-500 dark:text-gray-400">Counts as PBO staff in Leaves, slips, Locator Chart, etc. The weekly HRIS sync keeps this.</span>
             </span>
         </label>
 

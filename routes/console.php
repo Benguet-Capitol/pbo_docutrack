@@ -12,9 +12,9 @@ Artisan::command('inspire', function () {
 // Heartbeat: lets the Connections page tell whether the scheduler runs, and whether every minute
 Schedule::call(fn () => ServerChecks::beat())->everyMinute()->name('scheduler-heartbeat');
 
-// Employees: sync from HRIS on the 1st of every month, 2:00 AM (needs `php artisan schedule:run` every minute)
+// Employees: sync from HRIS every Monday, 2:00 AM, as HRIS is updated weekly (needs `php artisan schedule:run` every minute)
 Schedule::command('employees:sync-hris')
-    ->monthlyOn(1, '02:00')
+    ->weeklyOn(1, '02:00')
     ->withoutOverlapping();
 
 // Backups: the database and uploaded files every Monday, 1:00 AM (weekly, to save server space); old ones pruned (config/backup.php, docs/backups.md)

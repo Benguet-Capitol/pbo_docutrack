@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Employees from HRIS: the Sync from HRIS button and the monthly scheduled sync (employees:sync-hris).
+ * Employees from HRIS: the Sync from HRIS button and the weekly scheduled sync (employees:sync-hris).
  */
 class HrisEmployeeSync
 {
@@ -161,7 +161,7 @@ class HrisEmployeeSync
             . ($separated ? ", {$separated} no longer in HRIS marked separated" : '')
             . ($returned ? ", {$returned} back in HRIS" : '');
 
-        ActivityLogService::log('updated', 'Employees', ($scheduled ? 'Monthly sync' : 'Synced employees') . " from HRIS: {$summary}", properties: [
+        ActivityLogService::log('updated', 'Employees', ($scheduled ? 'Weekly sync' : 'Synced employees') . " from HRIS: {$summary}", properties: [
             'added' => $added,
             'skipped' => $skipped,
             'updated' => collect($changes)->map(fn ($c) => ['employee' => $c[0]->name] + collect($c[1])->map(fn ($v, $k) => $k === 'monthly_salary' ? 'updated' : ['from' => $c[0]->{$k}, 'to' => $v])->all())->values()->all(),

@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use RuntimeException;
 
 /**
- * Monthly HRIS employee sync (scheduled in routes/console.php); same as the Sync from HRIS button.
+ * Weekly HRIS employee sync (scheduled in routes/console.php); same as the Sync from HRIS button.
  */
 class SyncHrisEmployees extends Command
 {
@@ -22,7 +22,7 @@ class SyncHrisEmployees extends Command
             $result = $sync->sync(scheduled: true);
         } catch (RuntimeException $e) {
             $this->error('Sync from HRIS failed: ' . $e->getMessage());
-            JobRuns::record('hris_sync', false, 'Monthly sync failed: ' . $e->getMessage());
+            JobRuns::record('hris_sync', false, 'Weekly sync failed: ' . $e->getMessage());
 
             return self::FAILURE;
         }

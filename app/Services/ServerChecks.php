@@ -91,7 +91,7 @@ class ServerChecks
         return self::row('Scheduler', 'ok', $minutes ? "Runs every minute; last ran {$minutes} minute(s) ago." : 'Runs every minute.');
     }
 
-    /** The weekly backup and the monthly HRIS sync, from their recorded runs (job_runs) */
+    /** The weekly backup and the weekly HRIS sync, from their recorded runs (job_runs) */
     private static function jobs(): array
     {
         return array_map(function (array $job) {
