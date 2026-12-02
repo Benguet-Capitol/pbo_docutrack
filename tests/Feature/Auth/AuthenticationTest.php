@@ -12,9 +12,15 @@ class AuthenticationTest extends TestCase
 
     public function test_login_screen_can_be_rendered(): void
     {
-        $response = $this->get('/login');
+        $response = $this->get('/');
 
         $response->assertStatus(200);
+    }
+
+    public function test_old_login_address_and_signed_in_users_are_redirected(): void
+    {
+        $this->get('/login')->assertRedirect('/');
+        $this->actingAs(User::factory()->create())->get('/')->assertRedirect(route('dashboard'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

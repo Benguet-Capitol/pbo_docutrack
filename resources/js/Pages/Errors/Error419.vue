@@ -24,7 +24,7 @@
 
         <!-- Action Buttons -->
         <div class="space-y-3 animate-fade-in" style="animation-delay: 0.3s;">
-          <Link href="/login" class="block w-full bg-gradient-to-r from-violet-600 to-violet-700 text-white font-semibold py-3 rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
+          <Link href="/" class="block w-full bg-gradient-to-r from-violet-600 to-violet-700 text-white font-semibold py-3 rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300">
             Log In Again
           </Link>
           <Link href="/" class="block w-full border-2 border-violet-600 text-violet-600 font-semibold py-3 rounded-lg hover:bg-violet-50 transition-colors duration-300">

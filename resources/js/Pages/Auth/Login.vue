@@ -73,7 +73,7 @@ const replay = (el: HTMLElement | null, cls: string) => {
 };
 
 const submit = () => {
-    form.post(route('login'), {
+    form.post(route('login.store'), {
         onSuccess: () => storeRememberedUsername(form.remember ? form.username : ''),
         onError: () => {
             nextTick(() => {
