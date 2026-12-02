@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
 import PageHead from '@/Components/PageHead.vue';
-import Footer from '@/Components/Footer.vue';
 import { useForm } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -39,6 +38,7 @@ const showPassword = ref(false);
 const capsLock = ref(false);
 const passwordInput = ref<HTMLInputElement | null>(null);
 const card = ref<HTMLElement | null>(null);
+const year = new Date().getFullYear();
 
 // Greeting and date from the viewer's clock
 const now = new Date();
@@ -292,14 +292,16 @@ const switchTheme = () => {
             </div>
         </main>
 
-        <!-- Data privacy notice, then the app's own footer -->
-        <div class="bg-white dark:bg-gray-800 border-t-4 border-emerald-600 login-fade" style="animation-delay: 0.45s">
+        <!-- Footer: data privacy notice and copyright, as on pbo-registryV2 -->
+        <footer class="bg-white dark:bg-gray-800 border-t-4 border-emerald-600 login-fade" style="animation-delay: 0.45s">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 [@media(max-height:760px)]:py-2 flex items-start justify-center gap-3 text-center sm:text-left">
                 <i class="fas fa-shield-halved text-emerald-600 dark:text-emerald-400 mt-0.5"></i>
                 <p class="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400"><span class="font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Data Privacy Notice.</span> This system processes personal information under the Data Privacy Act of 2012 (Republic Act No. 10173). All access is logged; unauthorized use is prohibited.</p>
             </div>
-        </div>
-        <Footer />
+            <div class="bg-gray-100 dark:bg-gray-900/60 border-t border-gray-200 dark:border-white/5">
+                <p class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 text-center text-[11px] tracking-wide text-gray-500 dark:text-gray-400">© {{ year }} Provincial Government of Benguet · All rights reserved.</p>
+            </div>
+        </footer>
     </div>
 </template>
 
