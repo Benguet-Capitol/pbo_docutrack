@@ -55,6 +55,12 @@ Route::middleware('auth')->group(function () {
     $page('/trash', 'Trash/Index', 'trash.index', 'trash.manage');
     Route::get('/connections', [ConnectionController::class, 'index'])->middleware('permission:connections.view')->name('connections.index');
 
+    // Feature Map: what each module does, its process and rules (Overview, then one page per module)
+    Route::middleware('permission:feature_map.view')->group(function () {
+        Route::get('/feature-map', [\App\Http\Controllers\FeatureMapController::class, 'index'])->name('feature-map.index');
+        Route::get('/feature-map/{module}', [\App\Http\Controllers\FeatureMapController::class, 'show'])->name('feature-map.show');
+    });
+
     // The navbar search; each result group still needs its module's View permission (GlobalSearch)
     Route::get('/search', SearchController::class)->middleware(['permission:global_search.use', 'throttle:60,1'])->name('search');
 });

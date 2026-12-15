@@ -63,6 +63,7 @@ const ITEM_PERMISSIONS: Record<string, string> = {
     'activity-logs': 'activity_logs.view',
     'trash': 'trash.manage',
     'connections': 'connections.view',
+    'feature-map': 'feature_map.view',
 };
 
 /**
@@ -389,7 +390,7 @@ const handleSidebarHover = (hovered: boolean) => {
 
             <!-- System Section Divider -->
             <div
-                v-show="(isSidebarOpen || isSidebarHovered) && canViewAny('activity-logs', 'trash', 'connections')"
+                v-show="(isSidebarOpen || isSidebarHovered) && canViewAny('activity-logs', 'trash', 'connections', 'feature-map')"
                 class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 px-3 pt-4 pb-2 mt-2 border-b-2 border-emerald-200 dark:border-emerald-900 transition-opacity"
             >
                 System
@@ -423,6 +424,21 @@ const handleSidebarHover = (hovered: boolean) => {
             >
                 <i class="fas fa-plug text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Connections</span>
+            </Link>
+
+            <!-- Feature Map Link: what each module does, its process and rules -->
+            <Link
+                v-if="canViewItem('feature-map')"
+                :href="route('feature-map.index')"
+                :class="[
+                    route().current('feature-map.*')
+                        ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
+                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                ]"
+            >
+                <i class="fas fa-diagram-project text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
+                <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Feature Map</span>
             </Link>
 
             <!-- Trash Link -->
