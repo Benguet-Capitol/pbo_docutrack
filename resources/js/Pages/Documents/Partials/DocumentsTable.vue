@@ -99,7 +99,7 @@
                             />
                             <RowIconButton v-if="canReceiveDocument(document)" color="purple" icon="fas fa-folder-open" tooltip="Receive" @click.stop="handleReceiveDocument(document)" />
                             <RowIconButton
-                                v-if="document.status === 'pending' && hasPermission('documents.finalize')"
+                                v-if="document.status === 'pending' && canFinalizeDocument(document)"
                                 color="green" icon="fas fa-calendar-xmark" tooltip="End Transaction" @click.stop="handleFinalizeDocument(document)"
                             />
                             <RowIconButton
@@ -122,7 +122,7 @@ import RowIconButton from '@/Components/RowIconButton.vue';
 
 // The list view (document pinned on the left, actions pinned on the right)
 const {
-    LIST_HEAD, DOCUMENT_SORTS, documentTypeStyle, hasPermission, sortBy, sortOrder, currentUser,
+    LIST_HEAD, DOCUMENT_SORTS, documentTypeStyle, hasPermission, canFinalizeDocument, sortBy, sortOrder, currentUser,
     getTimeLeftText, getTimeLeftStyles, documentRowClass, statusBadge, paginatedDocuments,
     canReceiveDocument, getCustodianDisplay, toggleSort, handleEditDocument, handleDeleteDocument,
     handleForwardDocument, handleFinalizeDocument, handleReceiveDocument, viewDocumentTransactions,

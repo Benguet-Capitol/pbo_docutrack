@@ -23,6 +23,10 @@ export function useDocumentsState() {
         return permissions.value.includes(permission);
     };
 
+    /** End a document's transaction: any type, or a Budget Proposal with its own permission (Receiving, Reviewer, Supervisor) */
+    const canFinalizeDocument = (document: { document_type?: string | null }): boolean =>
+        hasPermission('documents.finalize') || (document.document_type === 'Budget Proposals' && hasPermission('documents.finalize_budget_proposals'));
+
     // ============== Reactive State Management ==============
 
     /** Stores the list of all documents fetched from the API */
@@ -194,6 +198,7 @@ export function useDocumentsState() {
         currentTime,
         toastRef,
         hasPermission,
+        canFinalizeDocument,
         documents,
         loading,
         error,

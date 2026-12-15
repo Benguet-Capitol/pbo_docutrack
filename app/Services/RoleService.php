@@ -86,9 +86,11 @@ class RoleService
     /**
      * Check if user can finalize documents
      */
-    public static function canFinalizeDocument(User $user): bool
+    public static function canFinalizeDocument(User $user, $document = null): bool
     {
-        return self::hasPermission($user, 'documents.finalize');
+        // A Budget Proposal can also be ended with its own permission (Receiving, Reviewer, Supervisor)
+        return self::hasPermission($user, 'documents.finalize')
+            || ($document?->document_type === 'Budget Proposals' && self::hasPermission($user, 'documents.finalize_budget_proposals'));
     }
 
     /**

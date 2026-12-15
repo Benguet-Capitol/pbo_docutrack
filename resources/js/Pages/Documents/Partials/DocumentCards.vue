@@ -40,7 +40,7 @@
                     />
                     <RowIconButton v-if="canReceiveDocument(document)" color="purple" icon="fas fa-folder-open" tooltip="Receive" @click.stop="handleReceiveDocument(document)" />
                     <RowIconButton
-                        v-if="document.status === 'pending' && hasPermission('documents.finalize')"
+                        v-if="document.status === 'pending' && canFinalizeDocument(document)"
                         color="green" icon="fas fa-calendar-xmark" tooltip="End Transaction" @click.stop="handleFinalizeDocument(document)"
                     />
                     <RowIconButton
@@ -65,7 +65,7 @@ import { LIST_TAG } from '@/utils/listTable';
 
 // The card view (small screens, or when chosen)
 const {
-    documentTypeStyle, hasPermission, currentUser, showTransactionsModal, documentViewingTransactions,
+    documentTypeStyle, hasPermission, canFinalizeDocument, currentUser, showTransactionsModal, documentViewingTransactions,
     getTimeLeftText, getTimeLeftStyles, statusBadge, paginatedDocuments, canReceiveDocument,
     getCustodianDisplay, handleEditDocument, handleDeleteDocument, handleForwardDocument,
     handleFinalizeDocument, handleReceiveDocument, viewDocumentTransactions, viewDocumentChecklist,

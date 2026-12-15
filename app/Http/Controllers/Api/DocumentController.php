@@ -363,13 +363,13 @@ class DocumentController extends Controller
                 return response()->json(['error' => 'Unauthorized'], 401);
             }
 
-            // Check role permission
-            if (!RoleService::canFinalizeDocument($user)) {
-                return response()->json(['error' => 'You do not have permission to end  document transactions'], 403);
+            $document = Document::findOrFail($id);
+
+            // Check role permission: any document, or a Budget Proposal with its own permission
+            if (!RoleService::canFinalizeDocument($user, $document)) {
+                return response()->json(['error' => 'You do not have permission to end this document\'s transaction'], 403);
             }
 
-            $document = Document::findOrFail($id);
-            
             // Check if already finalized
             if ($document->status === 'finalized') {
                 return response()->json(['error' => 'Document transaction has already ended'], 400);
