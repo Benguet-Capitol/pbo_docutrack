@@ -413,8 +413,8 @@ export function useDocumentActions(state: DocumentsState) {
      * @param {Document} document - The document to finalize
      */
     const handleFinalizeDocument = (document: Document) => {
-        if (document.status !== 'pending') {
-            toastRef.value?.add('error', 'Error', 'Only pending documents can be ended', 4000);
+        if (document.status !== 'pending' && !(document.document_type === 'Budget Proposals' && document.status === 'created')) {
+            toastRef.value?.add('error', 'Error', 'Only pending documents (or a Budget Proposal still created) can be ended', 4000);
             return;
         }
 

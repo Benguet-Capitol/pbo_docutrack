@@ -99,7 +99,7 @@
                             />
                             <RowIconButton v-if="canReceiveDocument(document)" color="purple" icon="fas fa-folder-open" tooltip="Receive" @click.stop="handleReceiveDocument(document)" />
                             <RowIconButton
-                                v-if="document.status === 'pending' && canFinalizeDocument(document)"
+                                v-if="canFinalizeDocument(document)"
                                 color="green" icon="fas fa-calendar-xmark" tooltip="End Transaction" @click.stop="handleFinalizeDocument(document)"
                             />
                             <RowIconButton

@@ -88,9 +88,21 @@ class RoleService
      */
     public static function canFinalizeDocument(User $user, $document = null): bool
     {
-        // A Budget Proposal can also be ended with its own permission (Receiving, Reviewer, Supervisor)
-        return self::hasPermission($user, 'documents.finalize')
-            || ($document?->document_type === 'Budget Proposals' && self::hasPermission($user, 'documents.finalize_budget_proposals'));
+        if (self::hasPermission($user, 'documents.finalize')) {
+            return true;
+        }
+        if ($document?->document_type !== 'Budget Proposals') {
+            return false;
+        }
+
+        // A Budget Proposal: with its own permission (Receiving, Reviewer, Supervisor), or by whoever created it
+        return self::hasPermission($user, 'documents.finalize_budget_proposals') || self::createdDocument($user, $document);
+    }
+
+    /** Whether the user created the document: its first transaction ("Created / Received document …") is theirs */
+    public static function createdDocument(User $user, $document): bool
+    {
+        return (int) $document->transactions()->orderBy('id')->value('user_id') === $user->id;
     }
 
     /**

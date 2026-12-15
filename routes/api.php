@@ -62,7 +62,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/documents/{id}/transactions', [DocumentController::class, 'getTransactions']);
     Route::post('/documents/{id}/forward', [DocumentController::class, 'forward'])->middleware('permission:documents.forward');
     Route::post('/documents/{id}/receive', [DocumentController::class, 'receive'])->middleware('permission:documents.receive');
-    Route::post('/documents/{id}/finalize', [DocumentController::class, 'finalize'])->middleware('permission:documents.finalize,documents.finalize_budget_proposals');
+    Route::post('/documents/{id}/finalize', [DocumentController::class, 'finalize'])->middleware('permission:documents.finalize,documents.finalize_budget_proposals,documents.view'); // a Budget Proposal's creator too (checked in the controller)
     Route::delete('/documents/{id}', [DocumentController::class, 'destroy'])->middleware('permission:documents.delete');
 
     // Document Checklist API (saved when a document is created and when it is edited)

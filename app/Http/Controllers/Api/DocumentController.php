@@ -375,9 +375,10 @@ class DocumentController extends Controller
                 return response()->json(['error' => 'Document transaction has already ended'], 400);
             }
 
-            // Only allow finalization from pending status
-            if ($document->status !== 'pending') {
-                return response()->json(['error' => 'Only pending documents can have their transactions ended'], 400);
+            // Only allow finalization from pending status; a Budget Proposal also while still created (not yet forwarded)
+            $endable = $document->status === 'pending' || ($document->document_type === 'Budget Proposals' && $document->status === 'created');
+            if (!$endable) {
+                return response()->json(['error' => 'Only pending documents (or a Budget Proposal still created) can have their transactions ended'], 400);
             }
 
             // Update the document status to finalized

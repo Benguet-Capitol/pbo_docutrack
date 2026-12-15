@@ -23,9 +23,24 @@ export function useDocumentsState() {
         return permissions.value.includes(permission);
     };
 
-    /** End a document's transaction: any type, or a Budget Proposal with its own permission (Receiving, Reviewer, Supervisor) */
-    const canFinalizeDocument = (document: { document_type?: string | null }): boolean =>
-        hasPermission('documents.finalize') || (document.document_type === 'Budget Proposals' && hasPermission('documents.finalize_budget_proposals'));
+    /** Whether the current user created the document: its first transaction ("Created / Received document …") is theirs */
+    const createdDocument = (document: Document): boolean => {
+        const first = (document.transactions || []).reduce<DocumentTransaction | null>((oldest, t) => (!oldest || t.id < oldest.id ? t : oldest), null);
+        return !!first && !!currentUser.value && first.user_id === currentUser.value.id;
+    };
+
+    /**
+     * End a document's transaction: any type with "End document transactions"; a Budget Proposal also with its own
+     * permission (Receiving, Reviewer, Supervisor) or by whoever created it
+     */
+    const canFinalizeDocument = (document: Document): boolean => {
+        const budgetProposal = document.document_type === 'Budget Proposals';
+        // Pending documents; a Budget Proposal also while still Created (not yet forwarded)
+        if (!(document.status === 'pending' || (budgetProposal && document.status === 'created'))) return false;
+
+        return hasPermission('documents.finalize')
+            || (budgetProposal && (hasPermission('documents.finalize_budget_proposals') || createdDocument(document)));
+    };
 
     // ============== Reactive State Management ==============
 
