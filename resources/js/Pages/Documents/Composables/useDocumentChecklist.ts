@@ -322,12 +322,12 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
                             ? [
                                 { name: 'E-1: GAD Plan & Budget', is_checked: false },
                                 { name: 'E-2: LDRRM Plan', is_checked: false },
-                                { name: 'E-3: HIV & AIDS Agenda', is_checked: false },
-                                { name: 'E-4: CCC Action Plan', is_checked: false },
-                                { name: 'E-5: Disaster Risk Reduction & Management', is_checked: false },
-                                { name: 'E-6: Anti-Poverty Program', is_checked: false },
-                                { name: 'E-7: Environmental Management & Protection', is_checked: false },
-                                { name: 'E-8: Support to Peace and Reconciliation', is_checked: false }
+                                { name: 'E-3: Local Climate Change Action Plan', is_checked: false },
+                                { name: 'E-4: Local Council for the Protection of Children', is_checked: false },
+                                { name: 'E-5: Senior Citizen and Persons with Disabilities', is_checked: false },
+                                { name: 'E-6: Peace and Order Plan', is_checked: false },
+                                { name: 'E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)', is_checked: false },
+                                { name: 'E-8: Address the Problem of Illegal Drugs', is_checked: false }
                               ]
                             : [];
                         
@@ -458,12 +458,12 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
                                     ? [
                                         { name: 'E-1: GAD Plan & Budget', is_checked: findAnnexCheckedState('E-1: GAD Plan & Budget') },
                                         { name: 'E-2: LDRRM Plan', is_checked: findAnnexCheckedState('E-2: LDRRM Plan') },
-                                        { name: 'E-3: HIV & AIDS Agenda', is_checked: findAnnexCheckedState('E-3: HIV & AIDS Agenda') },
-                                        { name: 'E-4: CCC Action Plan', is_checked: findAnnexCheckedState('E-4: CCC Action Plan') },
-                                        { name: 'E-5: Disaster Risk Reduction & Management', is_checked: findAnnexCheckedState('E-5: Disaster Risk Reduction & Management') },
-                                        { name: 'E-6: Anti-Poverty Program', is_checked: findAnnexCheckedState('E-6: Anti-Poverty Program') },
-                                        { name: 'E-7: Environmental Management & Protection', is_checked: findAnnexCheckedState('E-7: Environmental Management & Protection') },
-                                        { name: 'E-8: Support to Peace and Reconciliation', is_checked: findAnnexCheckedState('E-8: Support to Peace and Reconciliation') }
+                                        { name: 'E-3: Local Climate Change Action Plan', is_checked: findAnnexCheckedState('E-3: Local Climate Change Action Plan') },
+                                        { name: 'E-4: Local Council for the Protection of Children', is_checked: findAnnexCheckedState('E-4: Local Council for the Protection of Children') },
+                                        { name: 'E-5: Senior Citizen and Persons with Disabilities', is_checked: findAnnexCheckedState('E-5: Senior Citizen and Persons with Disabilities') },
+                                        { name: 'E-6: Peace and Order Plan', is_checked: findAnnexCheckedState('E-6: Peace and Order Plan') },
+                                        { name: 'E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)', is_checked: findAnnexCheckedState('E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)') },
+                                        { name: 'E-8: Address the Problem of Illegal Drugs', is_checked: findAnnexCheckedState('E-8: Address the Problem of Illegal Drugs') }
                                       ]
                                     : [],
                                 group_letter: item.group_letter,
@@ -489,12 +489,12 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
                                     ? [
                                         { name: 'E-1: GAD Plan & Budget', is_checked: false },
                                         { name: 'E-2: LDRRM Plan', is_checked: false },
-                                        { name: 'E-3: HIV & AIDS Agenda', is_checked: false },
-                                        { name: 'E-4: CCC Action Plan', is_checked: false },
-                                        { name: 'E-5: Disaster Risk Reduction & Management', is_checked: false },
-                                        { name: 'E-6: Anti-Poverty Program', is_checked: false },
-                                        { name: 'E-7: Environmental Management & Protection', is_checked: false },
-                                        { name: 'E-8: Support to Peace and Reconciliation', is_checked: false }
+                                        { name: 'E-3: Local Climate Change Action Plan', is_checked: false },
+                                        { name: 'E-4: Local Council for the Protection of Children', is_checked: false },
+                                        { name: 'E-5: Senior Citizen and Persons with Disabilities', is_checked: false },
+                                        { name: 'E-6: Peace and Order Plan', is_checked: false },
+                                        { name: 'E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)', is_checked: false },
+                                        { name: 'E-8: Address the Problem of Illegal Drugs', is_checked: false }
                                       ]
                                     : [],
                                 group_letter: item.group_letter,
@@ -596,12 +596,12 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
                                     ? [
                                         { name: 'E-1: GAD Plan & Budget', is_checked: findAnnexCheckedState('E-1: GAD Plan & Budget') },
                                         { name: 'E-2: LDRRM Plan', is_checked: findAnnexCheckedState('E-2: LDRRM Plan') },
-                                        { name: 'E-3: HIV & AIDS Agenda', is_checked: findAnnexCheckedState('E-3: HIV & AIDS Agenda') },
-                                        { name: 'E-4: CCC Action Plan', is_checked: findAnnexCheckedState('E-4: CCC Action Plan') },
-                                        { name: 'E-5: Disaster Risk Reduction & Management', is_checked: findAnnexCheckedState('E-5: Disaster Risk Reduction & Management') },
-                                        { name: 'E-6: Anti-Poverty Program', is_checked: findAnnexCheckedState('E-6: Anti-Poverty Program') },
-                                        { name: 'E-7: Environmental Management & Protection', is_checked: findAnnexCheckedState('E-7: Environmental Management & Protection') },
-                                        { name: 'E-8: Support to Peace and Reconciliation', is_checked: findAnnexCheckedState('E-8: Support to Peace and Reconciliation') }
+                                        { name: 'E-3: Local Climate Change Action Plan', is_checked: findAnnexCheckedState('E-3: Local Climate Change Action Plan') },
+                                        { name: 'E-4: Local Council for the Protection of Children', is_checked: findAnnexCheckedState('E-4: Local Council for the Protection of Children') },
+                                        { name: 'E-5: Senior Citizen and Persons with Disabilities', is_checked: findAnnexCheckedState('E-5: Senior Citizen and Persons with Disabilities') },
+                                        { name: 'E-6: Peace and Order Plan', is_checked: findAnnexCheckedState('E-6: Peace and Order Plan') },
+                                        { name: 'E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)', is_checked: findAnnexCheckedState('E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)') },
+                                        { name: 'E-8: Address the Problem of Illegal Drugs', is_checked: findAnnexCheckedState('E-8: Address the Problem of Illegal Drugs') }
                                       ]
                                     : [],
                                 group_letter: item.group_letter,
@@ -629,12 +629,12 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
                                     ? [
                                         { name: 'E-1: GAD Plan & Budget', is_checked: false },
                                         { name: 'E-2: LDRRM Plan', is_checked: false },
-                                        { name: 'E-3: HIV & AIDS Agenda', is_checked: false },
-                                        { name: 'E-4: CCC Action Plan', is_checked: false },
-                                        { name: 'E-5: Disaster Risk Reduction & Management', is_checked: false },
-                                        { name: 'E-6: Anti-Poverty Program', is_checked: false },
-                                        { name: 'E-7: Environmental Management & Protection', is_checked: false },
-                                        { name: 'E-8: Support to Peace and Reconciliation', is_checked: false }
+                                        { name: 'E-3: Local Climate Change Action Plan', is_checked: false },
+                                        { name: 'E-4: Local Council for the Protection of Children', is_checked: false },
+                                        { name: 'E-5: Senior Citizen and Persons with Disabilities', is_checked: false },
+                                        { name: 'E-6: Peace and Order Plan', is_checked: false },
+                                        { name: 'E-7: Combat Acquired Immune Deficiency Syndrome (AIDS)', is_checked: false },
+                                        { name: 'E-8: Address the Problem of Illegal Drugs', is_checked: false }
                                       ]
                                     : [],
                                 group_letter: item.group_letter,
