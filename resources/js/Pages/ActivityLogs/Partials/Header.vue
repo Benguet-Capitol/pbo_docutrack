@@ -70,12 +70,14 @@
                     <i class="fas fa-sync-alt" :class="{ 'fa-spin': loading }"></i>
                     Refresh
                 </button>
+                <GuideButton page="activity-logs" />
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import type { ViewMode } from '@/Composables/useResponsiveView';
 import { computed } from 'vue';

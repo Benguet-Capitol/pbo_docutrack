@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { onMounted, ref, watch } from 'vue';
 import Toast from '@/Components/Toast.vue';
 import { Deferred, Link } from '@inertiajs/vue3';
@@ -37,7 +38,7 @@ watch(() => props.status, (status) => showStatus(status));
             <div class="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-end">
                 <div>
                     <p class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-0.5">Provincial Budget Office</p>
-                    <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Profile</h2>
+                    <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Profile<FeatureMapLink module="profile" /></h2>
                 </div>
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <Link :href="route('dashboard')" class="hover:text-emerald-600 dark:hover:text-emerald-400"><i class="fas fa-house mr-1"></i>Dashboard</Link>

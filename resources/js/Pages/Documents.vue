@@ -4,7 +4,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                Documents
+                Documents<FeatureMapLink module="documents" />
             </h2>
         </template>
 
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { provide } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PageHead from '@/Components/PageHead.vue';

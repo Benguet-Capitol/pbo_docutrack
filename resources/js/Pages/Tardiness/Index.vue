@@ -4,7 +4,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                Tardiness/Undertime
+                Tardiness/Undertime<FeatureMapLink module="tardiness" />
             </h2>
         </template>
 
@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import Toast from '@/Components/Toast.vue';
 import PageHead from '@/Components/PageHead.vue';

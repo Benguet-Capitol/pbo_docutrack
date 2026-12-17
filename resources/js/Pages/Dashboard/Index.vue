@@ -6,12 +6,17 @@
                 <h2
                     class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200"
                 >
-                    Dashboard
+                    Dashboard<FeatureMapLink module="dashboard" />
                 </h2>
             </div>
         </template>
 
         <div class="py-6 px-4 sm:px-6 lg:px-8 space-y-8">
+            <!-- Subheader: the page guide -->
+            <div class="flex items-center gap-2 -mb-4 text-xs text-gray-500 dark:text-gray-400">
+                <GuideButton page="dashboard" />
+                <span>How to read the Dashboard</span>
+            </div>
             <!-- HR Summary Panel Component: every employee's records (only with "View all employees' leaves") -->
             <HRSummaryPanel
                 v-if="canViewHRSummary && canViewAllLeaves"
@@ -175,6 +180,8 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
+import GuideButton from '@/Components/GuideButton.vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { employeeOfUser } from '@/Composables/useUserEmployee';
 import { isPboStaff, findProvincialBudgetOfficer } from '@/Composables/useOfficials';

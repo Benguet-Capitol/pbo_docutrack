@@ -4,7 +4,10 @@
         <template #header>
             <div>
                 <p class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-0.5">Feature Map</p>
-                <h2 class="text-xl font-semibold leading-tight text-gray-900 dark:text-gray-200">Overview</h2>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-xl font-semibold leading-tight text-gray-900 dark:text-gray-200">Overview</h2>
+                    <GuideButton page="feature-map" />
+                </div>
             </div>
         </template>
 
@@ -139,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';

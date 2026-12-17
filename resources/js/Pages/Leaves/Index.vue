@@ -3,7 +3,7 @@
     <PageHead />
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Leaves</h2>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Leaves<FeatureMapLink module="leaves" /></h2>
         </template>
 
         <div class="py-6 px-4 sm:px-6 lg:px-8">
@@ -164,6 +164,7 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted, computed, watch } from 'vue';
 import Toast from '@/Components/Toast.vue';
 import PageHead from '@/Components/PageHead.vue';

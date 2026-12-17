@@ -3,14 +3,17 @@
     <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <!-- Create User Button -->
-            <button 
-                v-if="canManageUsers" 
-                @click="onCreateClick" 
-                class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200"
-            >
-                <i class="fas fa-plus"></i>
-                Create User
-            </button>
+            <div class="flex items-center gap-2">
+                <button 
+                    v-if="canManageUsers" 
+                    @click="onCreateClick" 
+                    class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200"
+                >
+                    <i class="fas fa-plus"></i>
+                    Create User
+                </button>
+                <GuideButton page="users" />
+            </div>
 
             <div :class="['flex items-center gap-3', !canManageUsers && 'sm:ml-auto']">
                 <!-- Search Input -->
@@ -44,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import type { ViewMode } from '@/Composables/useResponsiveView';
 defineProps({

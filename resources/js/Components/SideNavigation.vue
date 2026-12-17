@@ -139,7 +139,10 @@ const handleSidebarHover = (hovered: boolean) => {
         </div>
 
         <!-- Navigation Content -->
-        <nav class="flex flex-col flex-1 gap-0.5 px-2 overflow-y-auto">
+        <nav
+            class="flex flex-col flex-1 gap-0.5 px-2 sidebar-scroll"
+            :class="isSidebarOpen || isSidebarHovered ? 'overflow-y-auto' : 'overflow-y-hidden'"
+        >
             <!-- Dashboard Link -->
             <Link
                 :href="route('dashboard')"

@@ -3,10 +3,13 @@
     <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <!-- Create Document Button: Calls openCreateModal() to show the create form modal -->
-            <button v-if="hasPermission('documents.create')" @click="openCreateModal" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200">
-                <i class="fas fa-plus"></i>
-                Create Document
-            </button>
+            <div class="flex items-center gap-2">
+                <button v-if="hasPermission('documents.create')" @click="openCreateModal" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200">
+                    <i class="fas fa-plus"></i>
+                    Create Document
+                </button>
+                <GuideButton page="documents" />
+            </div>
             <div :class="['flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto', !hasPermission('documents.create') && 'sm:ml-auto']">
                     <div class="relative flex-1 sm:flex-none">
                         <i class="fas fa-search text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
@@ -53,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import { useDocumentsContext } from '../Composables/useDocumentsPage';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import YearFilter from '@/Components/YearFilter.vue';

@@ -4,7 +4,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-900 dark:text-gray-200">
-                Employees
+                Employees<FeatureMapLink module="employees" />
             </h2>
         </template>
 
@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import { useEmployeeData, type Employee } from './Composables/useEmployeeData';
 import { useEmployeeForm } from './Composables/useEmployeeForm';

@@ -47,6 +47,7 @@
                 >
                     Clear selection
                 </button>
+                <GuideButton page="trash" />
             </div>
 
             <div class="flex items-center gap-3">
@@ -90,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import type { ViewMode } from '@/Composables/useResponsiveView';
 import type { TrashModule } from '../Composables/useTrashData';

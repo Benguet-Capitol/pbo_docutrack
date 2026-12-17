@@ -4,7 +4,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                Locator Chart | <span class="text-blue-700 dark:text-blue-400">Provincial Budget Office</span>
+                Locator Chart | <span class="text-blue-700 dark:text-blue-400">Provincial Budget Office</span><FeatureMapLink module="locator-chart" />
             </h2>
         </template>
 
@@ -26,11 +26,14 @@
             <div class="w-full bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <div class="px-4 sm:px-6 py-5 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-                    <h3 class="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-map-location-dot text-blue-600 dark:text-blue-400"></i>
-                        <span v-if="viewPeriod === 'daily'">Date: {{ currentDateDisplay }}</span>
-                        <span v-else>Month: {{ monthLabel }}</span>
-                    </h3>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <i class="fas fa-map-location-dot text-blue-600 dark:text-blue-400"></i>
+                            <span v-if="viewPeriod === 'daily'">Date: {{ currentDateDisplay }}</span>
+                            <span v-else>Month: {{ monthLabel }}</span>
+                        </h3>
+                        <GuideButton page="locator-chart" />
+                    </div>
                     <div class="flex items-center gap-2 sm:gap-3 flex-wrap print:hidden w-full sm:w-auto">
                         <!-- Period toggle: Daily (single-day chart) vs Monthly (whole-month summary matrix) -->
                         <div class="flex items-center rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden text-xs font-medium">
@@ -539,6 +542,8 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
+import GuideButton from '@/Components/GuideButton.vue';
 import { isPboStaff } from '@/Composables/useOfficials';
 import { isDisapproved } from '@/Composables/useLeaveCredits';
 import { leaveWorkingDates } from '@/Pages/Leaves/Composables/useLeaveFormPrint';

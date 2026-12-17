@@ -3,7 +3,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-900 dark:text-gray-200">
-                Connections
+                Connections<FeatureMapLink module="connections" />
             </h2>
         </template>
 
@@ -13,6 +13,7 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400">
                         The systems DocuTrack connects to, tested from this server, and this server's setup. Keys are never shown. Checked {{ checkedAt }}.
                     </p>
+                    <div class="flex items-center gap-2">
                     <button
                         type="button"
                         class="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-60"
@@ -21,6 +22,8 @@
                     >
                         <i class="fas" :class="checking ? 'fa-spinner fa-spin' : 'fa-rotate'"></i> Check again
                     </button>
+                    <GuideButton page="connections" />
+                    </div>
                 </div>
 
                 <h3 :class="SECTION">Outside systems</h3>
@@ -69,6 +72,8 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
+import GuideButton from '@/Components/GuideButton.vue';
 import { h, ref } from 'vue';
 import { Deferred, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';

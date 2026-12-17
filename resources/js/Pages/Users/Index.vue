@@ -3,7 +3,7 @@
     <AuthenticatedLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-900 dark:text-gray-200">
-                Users
+                Users<FeatureMapLink module="users" />
             </h2>
         </template>
 
@@ -101,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import { useUserData, type User } from './Composables/useUserData';
 import { useUserForm } from './Composables/useUserForm';

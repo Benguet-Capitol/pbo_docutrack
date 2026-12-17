@@ -59,6 +59,19 @@ class FeatureMapTest extends TestCase
         $this->actingAs($this->makeUser('Administrator'))->get('/feature-map/nothing-here')->assertNotFound();
     }
 
+    public function test_every_module_page_has_its_guide_and_feature_map_buttons(): void
+    {
+        $guides = file_get_contents(resource_path('js/Guides/index.ts'));
+        $pages = collect(\Illuminate\Support\Facades\File::allFiles(resource_path('js/Pages')))->map(fn ($f) => $f->getContents())->implode("\n");
+
+        // Search has no page of its own (it is the top-bar search)
+        foreach (array_diff(array_keys(FeatureMapController::MODULES), ['search']) as $module) {
+            $this->assertMatchesRegularExpression("/^    '?{$module}'?: /m", $guides, "No guide for {$module}");
+            $this->assertStringContainsString("<GuideButton page=\"{$module}\" />", $pages, "No guide button for {$module}");
+            $this->assertStringContainsString("<FeatureMapLink module=\"{$module}\" />", $pages, "No Feature Map button for {$module}");
+        }
+    }
+
     public function test_the_module_keys_match_the_pages_specs(): void
     {
         preg_match_all("/^        key: '([a-z-]+)',/m", file_get_contents(resource_path('js/Pages/FeatureMap/featureMapSpecs.ts')), $keys);

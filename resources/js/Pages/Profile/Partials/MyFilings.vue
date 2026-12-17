@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GuideButton from '@/Components/GuideButton.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -359,10 +360,11 @@ const check = 'rounded border-gray-300 dark:border-gray-600 text-emerald-600 foc
     <section>
         <h4 class="flex items-center gap-2 mb-2.5 text-[11px] font-bold uppercase tracking-widest text-gray-600 dark:text-gray-300"><i class="fas fa-folder-open text-emerald-600 dark:text-emerald-400"></i>My records in {{ records.year }}</h4>
         <!-- Hidden, not removed, on the read-only Travel Orders tab so the tabs don't jump -->
-        <div class="mb-3" :class="{ invisible: current.readonly }">
-            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 transition-colors" :disabled="current.readonly" @click="open()">
+        <div class="mb-3 flex items-center gap-2">
+            <button type="button" :class="{ invisible: current.readonly }" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 transition-colors" :disabled="current.readonly" @click="open()">
                 <i class="fas fa-plus"></i>File {{ SINGULAR[module] ?? 'Leave' }}
             </button>
+            <GuideButton page="profile" />
         </div>
         <div class="flex flex-wrap items-center gap-1 border-b border-gray-200 dark:border-gray-700 mb-3">
             <button
