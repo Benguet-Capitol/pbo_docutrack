@@ -1,7 +1,7 @@
 <template>
     <!-- Data Table: activity log entries (same list style as Documents) -->
     <div class="overflow-x-auto">
-        <table :class="[LIST_TABLE, 'min-w-[900px]']">
+        <table :class="[LIST_TABLE, 'min-w-[1020px]']">
             <thead>
                 <tr>
                     <th :class="[LIST_HEAD, 'w-40']">Date &amp; Time</th>
@@ -9,6 +9,7 @@
                     <th :class="[LIST_HEAD, 'w-40']">Module</th>
                     <th :class="[LIST_HEAD, 'w-40']">Action</th>
                     <th :class="LIST_HEAD">Description</th>
+                    <th :class="[LIST_HEAD, 'w-32']">IP Address</th>
                     <th :class="[LIST_HEAD, ACTIONS_HEAD, 'w-20']">Details</th>
                 </tr>
             </thead>
@@ -27,6 +28,7 @@
                         </span>
                     </td>
                     <td :class="[LIST_CELL, 'text-gray-800 dark:text-gray-200 break-words']">{{ log.description }}</td>
+                    <td :class="[LIST_CELL, 'font-mono text-gray-600 dark:text-gray-400 whitespace-nowrap']">{{ log.ip_address || '—' }}</td>
                     <td :class="[LIST_CELL, ACTIONS_CELL]">
                         <RowIconButton color="blue" icon="fas fa-eye" tooltip="View Details" @click="$emit('view', log)" />
                     </td>

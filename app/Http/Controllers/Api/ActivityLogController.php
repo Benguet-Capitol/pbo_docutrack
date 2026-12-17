@@ -40,7 +40,7 @@ class ActivityLogController extends Controller
                 })
                 ->orderByDesc('id');
 
-            return response()->json($query->paginate($validated['per_page'] ?? 25));
+            return response()->json($query->paginate($validated['per_page'] ?? 50));
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

@@ -76,7 +76,7 @@ export function useActivityLogData() {
     const filters = ref<ActivityLogFilters>(emptyFilters());
     const filterOptions = ref<FilterOptions>({ modules: [], actions: [], users: [] });
     const currentPage = ref(1);
-    const itemsPerPage = ref(25);
+    const itemsPerPage = ref(50);
     const totalPages = ref(1);
     const totalCount = ref(0);
 
