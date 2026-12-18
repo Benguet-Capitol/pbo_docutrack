@@ -10,6 +10,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <Header 
+                    :export-list="exportList"
                     :search-query="searchQuery"
                     :items-per-page="itemsPerPage"
                     :can-create-leaves="canCreateLeaves && (canViewAllLeaves || !!ownEmployeeId)"
@@ -160,10 +161,15 @@
             @close="showPreviewModal = false"
             @confirm="confirmCreateFromPreview"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { LEAVE_COLUMNS, yearLabel } from '@/utils/exportColumns';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted, computed, watch } from 'vue';
 import Toast from '@/Components/Toast.vue';
@@ -254,6 +260,9 @@ const {
     canEditLeaves,
     canDeleteLeaves,
 } = useLeavesForm(leaves, fetchLeaves, showToast);
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('leaves', formData as any, showCreateModal);
 
 /** The signed-in user's employee name (My Leaves banner) */
 const ownEmployeeName = computed(() => (employees.value as any[]).find((emp: any) => emp.id === ownEmployeeId.value)?.name || '');
@@ -385,4 +394,7 @@ onMounted(() => {
     fetchLeaves();
     fetchEmployees();
 });
+
+// Export to Excel: every record the list shows with its current year and search (not only this page)
+const exportList = () => exportToExcel('Leaves', LEAVE_COLUMNS, filteredLeaves.value, [yearLabel(selectedYear.value), searchQuery.value ? 'Search: "' + searchQuery.value + '"' : ''].filter(Boolean).join(' · '));
 </script>

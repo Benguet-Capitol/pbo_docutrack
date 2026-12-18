@@ -1,3 +1,4 @@
+import { clearDraft } from '@/Composables/useDraft';
 import { ref, watch, computed } from 'vue';
 import { usePermissions } from '@/Composables/usePermissions';
 import { usePage } from '@inertiajs/vue3';
@@ -434,6 +435,7 @@ export function useLeavesForm(
             const newLeave = await response.json();
             await onFetchLeaves();
             closeCreateModal();
+            clearDraft('leaves');
             showToastFn(`Leave ${newLeave.data.control_no} has been created successfully!`, 'success');
         } catch (err: any) {
             const errorMsg = err instanceof Error ? err.message : 'An error occurred';

@@ -1,3 +1,4 @@
+import { clearDraft } from '@/Composables/useDraft';
 import { computed, watch } from 'vue';
 import { escapeHtml } from '@/utils/html';
 import { getCsrfToken, isFirstItemOfGroupC, isFirstItemOfGroupD, isFirstItemOfGroupE, isPartOfGroupC, isPartOfGroupD, isPartOfGroupE, REQUIRED_BUDGET_PROPOSAL_ITEMS } from './documentDisplay';
@@ -916,6 +917,7 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
             closeCreateModal();
             closeChecklistModal();
             
+            clearDraft('documents');
             toastRef.value?.add(
                 'success',
                 'Success',
@@ -970,6 +972,7 @@ export function useDocumentChecklist(state: DocumentsState, actions: DocumentAct
             documents.value.push(newDocument);
             closeCreateModal();
             
+            clearDraft('documents');
             toastRef.value?.add(
                 'success',
                 'Success',

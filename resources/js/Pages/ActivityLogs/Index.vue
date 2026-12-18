@@ -11,6 +11,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section: filters -->
                 <Header
+                    :export-list="exportList"
                     :filters="filters"
                     :options="filterOptions"
                     :items-per-page="itemsPerPage"
@@ -65,6 +66,7 @@
 
 <script setup lang="ts">
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
+import { saveResponse } from '@/utils/exportExcel';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PageHead from '@/Components/PageHead.vue';
 import Header from './Partials/Header.vue';
@@ -102,4 +104,13 @@ const totalCount = dataComposable.totalCount;
 const hasFilters = computed(() => Object.values(filters.value).some((value) => value));
 
 const selectedLog = ref<ActivityLog | null>(null);
+
+// Export to Excel: every entry matching the filters (not only this page), built by the server
+const exportList = async () => {
+    const params = new URLSearchParams();
+    Object.entries(filters.value).forEach(([key, value]) => {
+        if (value) params.append(key, String(value));
+    });
+    await saveResponse(await fetch(`/api/activity-logs/export?${params.toString()}`, { credentials: 'same-origin' }), 'Activity Logs.xlsx');
+};
 </script>

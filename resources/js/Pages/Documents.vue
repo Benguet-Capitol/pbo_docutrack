@@ -62,10 +62,13 @@
         <ReceiveModal />
         <TransactionsModal />
         <ChecklistModal />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { provide } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -94,4 +97,7 @@ const page = useDocumentsPage();
 provide(DOCUMENTS_PAGE, page);
 
 const { toastRef, viewMode, documents, loading, error } = page;
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('documents', page.formData as any, page.showCreateModal);
 </script>

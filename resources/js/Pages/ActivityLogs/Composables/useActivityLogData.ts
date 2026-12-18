@@ -1,3 +1,4 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 import { ref, watch } from 'vue';
 
 export interface ActivityLog {
@@ -48,6 +49,7 @@ export const ACTION_META: Record<string, { label: string; classes: string; icon:
     logout: { label: 'Logout', icon: 'fas fa-sign-out-alt', classes: 'text-gray-700 bg-gray-100 dark:text-gray-300 dark:bg-gray-700' },
     login_failed: { label: 'Failed Sign-in', icon: 'fas fa-user-times', classes: 'text-amber-700 bg-amber-100 dark:text-amber-300 dark:bg-amber-900/40' },
     login_locked: { label: 'Locked Out', icon: 'fas fa-user-lock', classes: 'text-red-700 bg-red-100 dark:text-red-300 dark:bg-red-900/40' },
+    exported: { label: 'Exported', icon: 'fas fa-file-excel', classes: 'text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-900/40' },
     api_access: { label: 'API Read', icon: 'fas fa-plug', classes: 'text-sky-700 bg-sky-100 dark:text-sky-300 dark:bg-sky-900/40' },
     api_denied: { label: 'API Refused', icon: 'fas fa-ban', classes: 'text-red-700 bg-red-100 dark:text-red-300 dark:bg-red-900/40' },
 };
@@ -77,6 +79,8 @@ export function useActivityLogData() {
     const filterOptions = ref<FilterOptions>({ modules: [], actions: [], users: [] });
     const currentPage = ref(1);
     const itemsPerPage = ref(50);
+    // Remembered between visits (per user): per page, sort
+    useRememberedSettings('activity-logs', { itemsPerPage });
     const totalPages = ref(1);
     const totalCount = ref(0);
 

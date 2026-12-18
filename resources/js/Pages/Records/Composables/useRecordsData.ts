@@ -1,3 +1,4 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { urlParam } from '@/utils/urlQuery';
@@ -29,6 +30,8 @@ export function useRecordsData() {
     const activeSubtype = ref<string | null>(null);
     const sortBy = ref<'id' | 'record_no' | 'title' | 'created_at' | 'record_subtype' | 'remarks' | 'file_extension'>('id');
     const sortOrder = ref<'asc' | 'desc'>('desc');
+    // Remembered between visits (per user): per page, sort and filters
+    useRememberedSettings('records', { itemsPerPage, sortBy, sortOrder, activeTab }, urlParam('tab') ? ['activeTab'] : []);
 
     const page = usePage();
     const usertype = computed(() => (page.props as any).auth?.user?.usertype || '');

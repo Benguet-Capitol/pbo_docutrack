@@ -12,6 +12,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <Header 
+                    :export-list="exportList"
                     :search-query="searchQuery"
                     :items-per-page="itemsPerPage"
                     :can-create-pass-slips="canCreatePassSlips"
@@ -123,10 +124,16 @@
             @close="formComposable.closePreviewModal()"
             @confirm="handleConfirmPreviewAndSubmit"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { clearDraft } from '@/Composables/useDraft';
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { PASS_SLIP_COLUMNS, yearLabel } from '@/utils/exportColumns';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import Toast from '@/Components/Toast.vue';
@@ -180,6 +187,9 @@ const paginationRange = dataComposable.paginationRange;
 const formData = formComposable.formData;
 const formErrors = formComposable.formErrors;
 const showCreateModal = formComposable.showCreateModal;
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('pass-slips', formData as any, showCreateModal);
 const showEditModal = formComposable.showEditModal;
 const showDeleteModal = formComposable.showDeleteModal;
 const showPreviewModal = formComposable.showPreviewModal;
@@ -352,6 +362,7 @@ const handleConfirmPreviewAndSubmit = async () => {
         } else {
             dataComposable.passSlips.value.push(result.data);
             formComposable.closeCreateModal();
+            clearDraft('pass-slips');
             toastRef.value?.add(
                 'success',
                 'Success',
@@ -375,6 +386,9 @@ onMounted(() => {
     });
     dataComposable.fetchEmployees();
 });
+
+// Export to Excel: every record the list shows with its current year and search (not only this page)
+const exportList = () => exportToExcel('Pass Slips', PASS_SLIP_COLUMNS, filteredPassSlips.value, [yearLabel(selectedYear.value), searchQuery.value ? 'Search: "' + searchQuery.value + '"' : ''].filter(Boolean).join(' · '));
 </script>
 
 <style scoped>

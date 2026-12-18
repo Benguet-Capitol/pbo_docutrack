@@ -12,6 +12,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <Header 
+                    :export-list="exportList"
                     :search-query="searchQuery"
                     :items-per-page="itemsPerPage"
                     @create="openCreateModal"
@@ -120,10 +121,16 @@
             @close="closePreviewModal"
             @confirm="handleConfirmPreviewAndSubmit"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { clearDraft } from '@/Composables/useDraft';
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { CERTIFICATE_COLUMNS, yearLabel } from '@/utils/exportColumns';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { onMounted, computed, ref } from 'vue';
 import Toast from '@/Components/Toast.vue';
@@ -195,6 +202,9 @@ const {
     closePreviewModal,
     isPreviewFromTable,
 } = useCoaForm(certificates);
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('certificates-of-appearance', formData as any, showCreateModal);
 
 const showPagination = computed(() => totalPages.value > 1);
 
@@ -343,6 +353,7 @@ const submitConfirmCreate = async () => {
         closePreviewModal();
         closeCreateModal();
 
+        clearDraft('certificates-of-appearance');
         toastRef.value?.add(
             'success',
             'Created',
@@ -453,4 +464,7 @@ const confirmDelete = async () => {
         deleting.value = false;
     }
 };
+
+// Export to Excel: every record the list shows with its current year and search (not only this page)
+const exportList = () => exportToExcel('Certificates of Appearance', CERTIFICATE_COLUMNS, filteredCertificates.value, [yearLabel(selectedYear.value), searchQuery.value ? 'Search: "' + searchQuery.value + '"' : ''].filter(Boolean).join(' · '));
 </script>

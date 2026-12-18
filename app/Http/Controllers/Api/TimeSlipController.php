@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notifier;
 use App\Models\TimeSlip;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
@@ -70,6 +71,7 @@ class TimeSlipController extends Controller
 
             // Reload with relationships
             $timeSlip->load('requestingEmployee', 'certifiedByEmployee');
+            Notifier::formFiled('Time Slip', 'time-slips.index', $timeSlip->control_no, [$timeSlip->requesting_employee_id], (string) $timeSlip->date, 'fa-clock');
 
             return response()->json([
                 'message' => 'Time slip created successfully',

@@ -36,6 +36,14 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'permissions' => $request->user() ? RoleService::getUserPermissions($request->user()) : [],
             ],
+            // The bell's count on every page (it then refreshes itself)
+            'notifications_unread' => function () use ($request) {
+                try {
+                    return $request->user()?->unreadNotifications()->count() ?? 0;
+                } catch (\Throwable) {
+                    return 0; // before the notifications table is migrated
+                }
+            },
         ];
     }
 }

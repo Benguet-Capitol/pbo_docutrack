@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notifier;
 use App\Models\PassSlip;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
@@ -77,6 +78,7 @@ class PassSlipController extends Controller
             // Attach employees
             $passSlip->employees()->attach($validated['employee_ids']);
             $passSlip->syncRecommendingApprovals($recommenders);
+            Notifier::formFiled('Pass Slip', 'pass-slips.index', $passSlip->control_no, $validated['employee_ids'], (string) $passSlip->date, 'fa-id-badge');
 
             // Reload with employees
             $passSlip->load('employees');

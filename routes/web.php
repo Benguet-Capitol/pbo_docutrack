@@ -61,6 +61,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/feature-map/{module}', [\App\Http\Controllers\FeatureMapController::class, 'show'])->name('feature-map.show');
     });
 
+    // The notifications bell: the signed-in user's own (NotificationController)
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
+
+    // "What's new" after an update: remembered per user
+    Route::post('/whats-new/seen', [\App\Http\Controllers\WhatsNewController::class, 'seen'])->name('whats-new.seen');
+
+    // Export to Excel: the rows a list page shows with its filters (ExportController)
+    Route::post('/export/xlsx', [\App\Http\Controllers\ExportController::class, 'xlsx'])->middleware('throttle:20,1')->name('export.xlsx');
+
     // The navbar search; each result group still needs its module's View permission (GlobalSearch)
     Route::get('/search', SearchController::class)->middleware(['permission:global_search.use', 'throttle:60,1'])->name('search');
 });

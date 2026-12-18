@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notifier;
 use App\Models\TravelOrder;
 use App\Models\TripTicket;
 use App\Models\Employee;
@@ -72,6 +73,7 @@ class TravelOrderController extends Controller
 
             // Attach employees
             $travelOrder->employees()->attach($validated['employee_ids']);
+            Notifier::formFiled('Travel Order', 'travel-orders.index', $travelOrder->control_no, $validated['employee_ids'], (string) $travelOrder->date, 'fa-route');
             
             // Reload with employees
             $travelOrder->load('employees');

@@ -8,6 +8,7 @@ use App\Models\DocumentTransaction;
 use App\Models\User;
 use App\Models\Office;
 use App\Models\Municipality;
+use App\Services\Notifier;
 use App\Services\RoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -260,8 +261,9 @@ class DocumentController extends Controller
 
             $transactionData['action'] = 'Forwarded document to ' . $forwardedToName;
             
-            // Log the forward transaction
-            DocumentTransaction::create($transactionData);
+            // Log the forward transaction, and tell whoever it goes to
+            $forwardTransaction = DocumentTransaction::create($transactionData);
+            Notifier::documentForwarded($document, $forwardTransaction);
 
             
             return response()->json($document->load('user'));
@@ -405,6 +407,7 @@ class DocumentController extends Controller
                 'remarks' => $request->input('remarks'),
                 'duration_hours' => $durationHours,
             ]);
+            Notifier::documentEnded($document);
 
             return response()->json($document->load('user'));
         } catch (\Exception $e) {

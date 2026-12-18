@@ -12,6 +12,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <Header 
+                    :export-list="exportList"
                     :search-query="searchQuery"
                     :items-per-page="itemsPerPage"
                     :can-create-time-slips="canCreateTimeSlips"
@@ -121,10 +122,16 @@
             @close="formComposable.closePreviewModal()"
             @confirm="handleConfirmPreviewAndSubmit()"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { clearDraft } from '@/Composables/useDraft';
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { TIME_SLIP_COLUMNS, yearLabel } from '@/utils/exportColumns';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useYearFilter } from '@/Composables/useYearFilter';
@@ -150,7 +157,8 @@ import { useTimeSlipsData } from './Composables/useTimeSlipsData';
 import { useTimeSlipsForm } from './Composables/useTimeSlipsForm';
 import type { TimeSlip } from './Composables/useTimeSlipsData';
 import { useResponsiveView } from '@/Composables/useResponsiveView';
-import { urlParam } from '@/utils/urlQuery';
+import { urlParam, urlYear } from '@/utils/urlQuery';
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 
 // Table on desktop (user can switch to cards), always cards on small screens
 const { viewMode, setViewMode } = useResponsiveView('timeSlipsView');
@@ -188,6 +196,9 @@ const {
     canDeleteTimeSlips,
 } = formComposable;
 
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('time-slips', formData as any, showCreateModal);
+
 const toastRef = ref();
 // A link may open the list on a record (?search=, e.g. a navbar search result)
 const searchQuery = ref(urlParam('search') ?? '');
@@ -201,6 +212,8 @@ const { selectedYear, availableYears, filterByYear } = useYearFilter(timeSlips, 
 watch(selectedYear, () => {
     currentPage.value = 1;
 });
+// Remembered between visits (per user): per page, sort, year
+useRememberedSettings('time-slips', { itemsPerPage, sortBy, sortOrder, selectedYear }, urlYear() !== undefined ? ['selectedYear'] : []);
 
 const creating_local = ref(false);
 const updating_local = ref(false);
@@ -451,6 +464,7 @@ const handleConfirmPreviewAndSubmit = async () => {
         } else {
             timeSlips.value.unshift(result.data);
             formComposable.closeCreateModal();
+            clearDraft('time-slips');
             toastRef.value?.add(
                 'success',
                 'Success',
@@ -475,4 +489,7 @@ const handleConfirmPreviewAndSubmit = async () => {
 onMounted(async () => {
     await Promise.all([fetchTimeSlips(), fetchEmployees()]);
 });
+
+// Export to Excel: every record the list shows with its current year and search (not only this page)
+const exportList = () => exportToExcel('Time Slips', TIME_SLIP_COLUMNS, filteredTimeSlips.value, [yearLabel(selectedYear.value), searchQuery.value ? 'Search: "' + searchQuery.value + '"' : ''].filter(Boolean).join(' · '));
 </script>

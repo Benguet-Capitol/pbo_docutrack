@@ -12,6 +12,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
                 <!-- Header Section -->
                 <Header 
+                    :export-list="exportList"
                     :search-query="searchQuery"
                     :items-per-page="itemsPerPage"
                     :can-create-travel-orders="canCreateTravelOrders"
@@ -139,10 +140,16 @@
             :sorted-employees="sortedEmployees"
             @close="tripTicketOrder = null"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { clearDraft } from '@/Composables/useDraft';
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { TRAVEL_ORDER_COLUMNS, yearLabel } from '@/utils/exportColumns';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import Toast from '@/Components/Toast.vue';
@@ -197,6 +204,9 @@ const paginationRange = dataComposable.paginationRange;
 const formData = formComposable.formData;
 const formErrors = formComposable.formErrors;
 const showCreateModal = formComposable.showCreateModal;
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('travel-orders', formData as any, showCreateModal);
 const showEditModal = formComposable.showEditModal;
 const showDeleteModal = formComposable.showDeleteModal;
 const showPreviewModal = formComposable.showPreviewModal;
@@ -368,6 +378,7 @@ const handleConfirmPreviewAndSubmit = async () => {
         } else {
             travelOrders.value.push(result.data);
             formComposable.closeCreateModal();
+            clearDraft('travel-orders');
             showToast('success', 'Success', `Travel order <strong>${result.data.control_no}</strong> created successfully!`);
         }
     } catch (e) {
@@ -386,4 +397,7 @@ onMounted(async () => {
     await dataComposable.fetchTravelOrders();
     await dataComposable.fetchEmployees();
 });
+
+// Export to Excel: every record the list shows with its current year and search (not only this page)
+const exportList = () => exportToExcel('Travel Orders', TRAVEL_ORDER_COLUMNS, filteredTravelOrders.value, [yearLabel(selectedYear.value), searchQuery.value ? 'Search: "' + searchQuery.value + '"' : ''].filter(Boolean).join(' · '));
 </script>

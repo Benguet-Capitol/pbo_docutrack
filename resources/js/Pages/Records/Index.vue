@@ -203,10 +203,13 @@
             :show="showPreviewModal"
             @close="closePreviewModal"
         />
+        <DraftNotice :draft="draft" />
     </AuthenticatedLayout>
 </template>
 
 <script setup lang="ts">
+import { useDraft } from '@/Composables/useDraft';
+import DraftNotice from '@/Components/DraftNotice.vue';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';
 import { ref, onMounted } from 'vue';
 import Toast from '@/Components/Toast.vue';
@@ -267,6 +270,9 @@ const deleting = formComposable.deleting;
 const recordToEdit = formComposable.recordToEdit;
 const recordToDelete = formComposable.recordToDelete;
 const formData = formComposable.formData;
+
+// Draft autosave of the Create form (restored or discarded from the bar it shows)
+const draft = useDraft('records', formData as any, showCreateModal);
 const formErrors = formComposable.formErrors;
 
 // ============== Event Handlers ==============

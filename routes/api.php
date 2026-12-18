@@ -145,4 +145,5 @@ Route::middleware(['web', 'auth'])->group(function () {
 Route::middleware(['web', 'auth', 'permission:activity_logs.view'])->group(function () {
     Route::get('/activity-logs', [ActivityLogController::class, 'index']);
     Route::get('/activity-logs/filters', [ActivityLogController::class, 'filters']);
+    Route::get('/activity-logs/export', [ActivityLogController::class, 'export']);
 });

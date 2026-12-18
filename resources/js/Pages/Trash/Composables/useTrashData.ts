@@ -1,3 +1,4 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 import { ref, computed, watch } from 'vue';
 
 export interface TrashItem {
@@ -39,6 +40,8 @@ export function useTrashData() {
     const moduleFilter = ref('');
     const currentPage = ref(1);
     const itemsPerPage = ref(25);
+    // Remembered between visits (per user): per page, sort and filters
+    useRememberedSettings('trash', { itemsPerPage, moduleFilter });
     const selectedKeys = ref<Set<string>>(new Set());
 
     // ============== Computed ==============

@@ -1,3 +1,4 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 import { ref, computed, onMounted, watch } from 'vue';
 
 /**
@@ -77,6 +78,8 @@ export function useEmployeeData() {
 
     /** Sort direction: 'asc' for ascending, 'desc' for descending */
     const sortOrder = ref<'asc' | 'desc'>('asc');
+    // Remembered between visits (per user): per page, sort
+    useRememberedSettings('employees', { itemsPerPage, sortBy, sortOrder });
 
     // ============== Computed Properties ==============
 

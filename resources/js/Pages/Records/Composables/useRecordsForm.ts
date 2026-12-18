@@ -1,3 +1,4 @@
+import { clearDraft } from '@/Composables/useDraft';
 import { ref, computed } from 'vue';
 import type { Record as RecordModel } from './useRecordsData';
 
@@ -166,6 +167,7 @@ export function useRecordsForm(records: { value: RecordModel[] }) {
             await fetchRecords();
             closeCreateModal();
             
+            clearDraft('records');
             toastRef?.value?.add(
                 'success',
                 'Success',

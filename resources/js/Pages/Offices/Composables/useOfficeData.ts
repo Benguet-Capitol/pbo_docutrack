@@ -1,3 +1,4 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
 import { ref, computed, onMounted, watch } from 'vue';
 
 /**
@@ -50,6 +51,8 @@ export function useOfficeData() {
 
     /** Sort direction: 'asc' for ascending, 'desc' for descending */
     const sortOrder = ref<'asc' | 'desc'>('asc');
+    // Remembered between visits (per user): per page, sort
+    useRememberedSettings('offices', { itemsPerPage, sortBy, sortOrder });
 
     // ============== Computed Properties ==============
 

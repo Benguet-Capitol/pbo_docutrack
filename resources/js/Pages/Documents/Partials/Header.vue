@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <!-- Create Document Button: Calls openCreateModal() to show the create form modal -->
             <div class="flex items-center gap-2">
-                <button v-if="hasPermission('documents.create')" @click="openCreateModal" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200">
+                <button data-shortcut="create" aria-keyshortcuts="n" title="Shortcut: N" v-if="hasPermission('documents.create')" @click="openCreateModal" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200">
                     <i class="fas fa-plus"></i>
                     Create Document
                 </button>
@@ -38,6 +38,7 @@
                     </optgroup>
                 </select>
                 <YearFilter v-model="selectedYear" :years="availableYears" />
+                <ExportButton :export="exportList" />
                 <ViewToggle v-model="viewMode" />
                 <!-- Items Per Page Selector: Controls number of items displayed per page -->
                 <select
@@ -57,6 +58,9 @@
 
 <script setup lang="ts">
 import GuideButton from '@/Components/GuideButton.vue';
+import ExportButton from '@/Components/ExportButton.vue';
+import { exportToExcel } from '@/utils/exportExcel';
+import { xDate, yearLabel } from '@/utils/exportColumns';
 import { useDocumentsContext } from '../Composables/useDocumentsPage';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import YearFilter from '@/Components/YearFilter.vue';
@@ -64,6 +68,25 @@ import YearFilter from '@/Components/YearFilter.vue';
 // Create button, search, year and type filters, page size and view switch
 const {
     viewMode, hasPermission, searchQuery, selectedYear, availableYears, itemsPerPage, documentTypeFilter,
-    openCreateModal,
+    openCreateModal, filteredDocuments, getTimeLeftText, getCustodianDisplay, statusBadge, activeStatusTab,
 } = useDocumentsContext();
+
+// Export to Excel: every document the list shows with its tab, year, type and search (not only this page)
+const exportList = () => exportToExcel('Documents', [
+    { label: 'Tracking No', value: (d) => d.tracking_no },
+    { label: 'Date Received', value: (d) => xDate(d.date) },
+    { label: 'Document Type', value: (d) => d.document_type },
+    { label: 'Particulars', value: (d) => d.particulars },
+    { label: 'Source', value: (d) => d.source },
+    { label: 'SB No', value: (d) => (d as any).sb_no },
+    { label: 'Custodian', value: (d) => getCustodianDisplay(d) },
+    { label: 'Status', value: (d) => statusBadge(d).label },
+    { label: 'Remaining Duration', value: (d) => getTimeLeftText(d) },
+    { label: 'Remarks', value: (d) => d.remarks },
+], filteredDocuments.value, [
+    yearLabel(selectedYear.value),
+    activeStatusTab.value && activeStatusTab.value !== 'all' ? `Status: ${activeStatusTab.value}` : '',
+    documentTypeFilter.value ? `Type: ${documentTypeFilter.value}` : '',
+    searchQuery.value ? `Search: "${searchQuery.value}"` : '',
+].filter(Boolean).join(' · '));
 </script>

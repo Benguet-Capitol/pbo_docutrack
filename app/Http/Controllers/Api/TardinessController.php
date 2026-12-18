@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notifier;
 use App\Models\Tardiness;
 use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
@@ -50,6 +51,7 @@ class TardinessController extends Controller
             ]);
 
             $tardiness = Tardiness::create($validated);
+            Notifier::formFiled('Tardiness / Undertime', 'tardiness.index', $tardiness->control_no, [$tardiness->employee_id], (string) $tardiness->date_filed, 'fa-user-clock');
 
             return response()->json([
                 'message' => 'Tardiness record created successfully',

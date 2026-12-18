@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <!-- Create Button -->
             <div class="flex items-center gap-2">
-                <button 
+                <button data-shortcut="create" aria-keyshortcuts="n" title="Shortcut: N" 
                     v-if="canCreateTardiness" 
                     @click="$emit('create-click')" 
                     class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 rounded-lg transition-colors duration-200"
@@ -23,6 +23,7 @@
                     class="border border-gray-300 rounded-lg px-4 py-2 text-xs flex-1 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white w-80"
                 />
                 <YearFilter :model-value="selectedYear" :years="availableYears" @update:model-value="$emit('update:selectedYear', $event)" />
+                <ExportButton v-if="exportList" :export="exportList" />
                 <ViewToggle :model-value="viewMode" @update:model-value="$emit('update:viewMode', $event)" />
                 <select
                     :value="itemsPerPage"
@@ -41,11 +42,14 @@
 </template>
 
 <script setup lang="ts">
+import ExportButton from '@/Components/ExportButton.vue';
 import GuideButton from '@/Components/GuideButton.vue';
 import YearFilter from '@/Components/YearFilter.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import type { ViewMode } from '@/Composables/useResponsiveView';
 defineProps<{
+    /** Export to Excel of the list with its current filters (the page builds it) */
+    exportList?: () => Promise<void>;
     selectedYear: number | null;
     availableYears: number[];
     viewMode: ViewMode;

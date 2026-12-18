@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notifier;
 use App\Models\Employee;
 use App\Models\Leave;
 use App\Models\User;
@@ -122,6 +123,9 @@ class LeaveController extends Controller
                 return DB::transaction(fn () => collect($validated['entries'])
                     ->map(fn (array $entry) => Leave::create($this->rowValues($validated, $entry))));
             });
+
+            $leave = $rows->first();
+            Notifier::formFiled('Leave', 'leaves.index', $leave->control_no, [$leave->employee_id], (string) $leave->date_of_filing, 'fa-plane-departure');
 
             return response()->json([
                 'message' => 'Leave created successfully',

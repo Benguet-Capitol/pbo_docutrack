@@ -62,6 +62,7 @@
                     <i class="fas fa-times"></i>
                     Clear filters
                 </button>
+                <ExportButton v-if="exportList" :export="exportList" />
                 <ViewToggle :model-value="viewMode" @update:model-value="$emit('update:viewMode', $event)" />
                 <button
                     @click="$emit('refresh')"
@@ -77,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import ExportButton from '@/Components/ExportButton.vue';
 import GuideButton from '@/Components/GuideButton.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import type { ViewMode } from '@/Composables/useResponsiveView';
@@ -85,6 +87,8 @@ import { actionMeta } from '../Composables/useActivityLogData';
 import type { ActivityLogFilters, FilterOptions } from '../Composables/useActivityLogData';
 
 const props = defineProps<{
+    /** Export to Excel of the list with its current filters (the page builds it) */
+    exportList?: () => Promise<void>;
     viewMode: ViewMode;
     filters: ActivityLogFilters;
     options: FilterOptions;

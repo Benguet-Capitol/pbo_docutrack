@@ -1,7 +1,8 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
+import { urlYear, urlParam } from '@/utils/urlQuery';
 import { ref, computed, watch } from 'vue';
 import { useYearFilter } from '@/Composables/useYearFilter';
 import { isProvincialBudgetOfficer, isProvincialGovernor } from '@/Composables/useOfficials';
-import { urlParam } from '@/utils/urlQuery';
 
 export interface Employee {
     id: number;
@@ -50,6 +51,8 @@ export function usePassSlipsData() {
     const itemsPerPage = ref(10);
     const sortBy = ref<'id' | 'control_no' | 'date' | 'requested_time' | 'purpose' | 'location'>('control_no');
     const sortOrder = ref<'asc' | 'desc'>('desc');
+    // Remembered between visits (per user): per page, sort, year
+    useRememberedSettings('pass-slips', { itemsPerPage, sortBy, sortOrder, selectedYear }, urlYear() !== undefined ? ['selectedYear'] : []);
     const loading = ref(false);
     const error = ref<string | null>(null);
 

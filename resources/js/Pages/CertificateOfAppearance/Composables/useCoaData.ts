@@ -1,6 +1,7 @@
+import { useRememberedSettings } from '@/Composables/useRememberedSettings';
+import { urlYear, urlParam } from '@/utils/urlQuery';
 import { ref, computed, watch } from 'vue';
 import { useYearFilter } from '@/Composables/useYearFilter';
-import { urlParam } from '@/utils/urlQuery';
 
 export interface Employee {
     id: number;
@@ -38,6 +39,8 @@ export function useCoaData() {
     const itemsPerPage = ref(10);
     const sortBy = ref<'control_no' | 'name' | 'office' | 'purpose' | 'date'>('control_no');
     const sortOrder = ref<'asc' | 'desc'>('desc');
+    // Remembered between visits (per user): per page, sort, year
+    useRememberedSettings('certificates-of-appearance', { itemsPerPage, sortBy, sortOrder, selectedYear }, urlYear() !== undefined ? ['selectedYear'] : []);
     const loading = ref(false);
     const error = ref<string | null>(null);
 

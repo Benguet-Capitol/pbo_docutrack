@@ -5,6 +5,9 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import Footer from '@/Components/Footer.vue';
 import GlobalSearch from '@/Components/GlobalSearch.vue';
+import NotificationBell from '@/Components/NotificationBell.vue';
+import KeyboardShortcuts from '@/Components/KeyboardShortcuts.vue';
+import WhatsNew from '@/Components/WhatsNew.vue';
 import { usePermissions } from '@/Composables/usePermissions';
 import { Link } from '@inertiajs/vue3';
 
@@ -15,6 +18,9 @@ const isSidebarOpen = ref(false);
 const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const isDarkMode = ref(false);
 const { can } = usePermissions();
+const whatsNew = ref<InstanceType<typeof WhatsNew> | null>(null);
+// The keyboard shortcuts list (KeyboardShortcuts listens for this)
+const openShortcuts = () => window.dispatchEvent(new Event('shortcuts:open'));
 
 onMounted(() => {
     // Check if dark mode was previously saved
@@ -63,7 +69,10 @@ const toggleDarkMode = () => {
                     </div>
 
                     <!-- Dark Mode Toggle & Settings Dropdown -->
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        <!-- Notifications -->
+                        <NotificationBell />
+
                         <!-- Dark Mode Toggle Button -->
                         <button
                             @click="toggleDarkMode"
@@ -79,7 +88,7 @@ const toggleDarkMode = () => {
 
                         <!-- Settings Dropdown -->
                         <div class="relative">
-                            <Dropdown align="right" width="48">
+                            <Dropdown align="right" width="56">
                                 <template #trigger>
                                     <span class="inline-flex rounded-md">
                                         <button
@@ -98,15 +107,31 @@ const toggleDarkMode = () => {
                                         :href="route('profile.edit')"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                                     >
-                                        Profile
+                                        <i class="fas fa-user w-4 mr-2 text-center text-emerald-600 dark:text-emerald-400"></i>Profile
                                     </DropdownLink>
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
+                                        @click="whatsNew?.show()"
+                                    >
+                                        <i class="fas fa-wand-magic-sparkles w-4 mr-2 text-center text-emerald-600 dark:text-emerald-400"></i>What's new
+                                    </button>
+                                    <!-- Keyboard shortcuts (as on pbo-registryV2): the "?" list; not on phones, which have no keyboard -->
+                                    <button
+                                        type="button"
+                                        class="hidden sm:flex w-full items-center px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
+                                        @click="openShortcuts"
+                                    >
+                                        <i class="fas fa-keyboard w-4 mr-2 text-center text-emerald-600 dark:text-emerald-400"></i>Keyboard shortcuts
+                                        <kbd class="ml-auto rounded border border-gray-300 px-1 font-mono text-[10px] text-gray-500 dark:border-gray-600">?</kbd>
+                                    </button>
                                     <DropdownLink
                                         :href="route('logout')"
                                         method="post"
                                         as="button"
-                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
                                     >
-                                        Log Out
+                                        <i class="fas fa-sign-out-alt w-4 mr-2 text-center text-gray-500 dark:text-gray-400"></i>Log Out
                                     </DropdownLink>
                                 </template>
                             </Dropdown>
@@ -132,6 +157,10 @@ const toggleDarkMode = () => {
 
             <!-- Footer Component -->
             <Footer />
+
+            <!-- Shortcuts (N: Create) and the notes after an update -->
+            <KeyboardShortcuts />
+            <WhatsNew ref="whatsNew" />
         </div>
     </div>
 </template>
