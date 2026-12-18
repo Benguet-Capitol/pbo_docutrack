@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 /**
- * The notifications bell: who is told what.
- * - A document forwarded to you, or to an office or municipality (those who receive for offices)
+ * The notifications bell: who is told what. The documents waiting on a user (forwarded to them, held, overdue) are
+ * not notices: the bell lists them itself under "Waiting on you" (NotificationController::pending). Notices are for:
+ * - A document forwarded to an office or municipality (those who receive for offices)
  * - A document you created ended by someone else
  * - A personnel form filed naming you (leave, travel order, pass slip, time slip, tardiness / undertime)
- * - A document you hold near or past its time limit (documents:deadline-reminders, every weekday morning)
  * Nobody is told of their own action. A failure here never stops the action itself.
  */
 class Notifier
@@ -40,17 +40,14 @@ class Notifier
 
     public static function documentForwarded(Document $document, DocumentTransaction $transaction): void
     {
-        $from = Auth::user()?->name ?? 'Someone';
-        $url = self::documentUrl($document);
-
+        // To a user: it shows under their "Waiting on you" (To receive), so no notice
         if ($transaction->forwarded_to_user_id) {
-            self::send(User::find($transaction->forwarded_to_user_id) ?? [], 'document_forwarded', "Document {$document->tracking_no} forwarded to you",
-                "{$from} forwarded {$document->document_type}: " . self::short($document->particulars) . '. Receive it when it reaches you.', $url, 'fa-share');
-
             return;
         }
 
         // To an office or municipality: those who receive for offices
+        $from = Auth::user()?->name ?? 'Someone';
+        $url = self::documentUrl($document);
         $where = $transaction->forwardedToOffice?->office_name ?? $transaction->forwardedToMunicipality?->name ?? 'an office';
         self::send(self::withPermission('documents.receive_office'), 'document_forwarded', "Document {$document->tracking_no} forwarded to {$where}",
             "{$from} forwarded {$document->document_type}: " . self::short($document->particulars) . '. It waits to be received.', $url, 'fa-building');
@@ -86,50 +83,7 @@ class Notifier
             RoleService::hasPermission($user, $permission) ? $listUrl : route('profile.edit'), $icon));
     }
 
-    // ------------------------------------------------------------------ Time limits
-
-    /**
-     * Every weekday morning: who holds a document within a working day of its limit, or past it. One reminder per
-     * document per holder per day. Returns how many were sent.
-     */
-    public static function deadlineReminders(?CarbonInterface $now = null): int
-    {
-        $now = Carbon::instance($now ?? now());
-        $sent = 0;
-
-        Document::whereIn('status', ['created', 'forwarded', 'pending'])
-            ->with(['transactions' => fn ($q) => $q->orderByDesc('created_at')->orderByDesc('id')])
-            ->get()
-            ->each(function (Document $document) use ($now, &$sent) {
-                $hoursLeft = self::hoursLeft($document, $now);
-                if ($hoursLeft === null || $hoursLeft > 24) {
-                    return;
-                }
-
-                $holder = self::holder($document);
-                if (!$holder) {
-                    return;
-                }
-
-                $key = "deadline:{$document->id}:{$now->toDateString()}";
-                if ($holder->notifications()->where('data->key', $key)->exists()) {
-                    return;
-                }
-
-                $overdue = $hoursLeft <= 0;
-                $holder->notify(new AppNotice(
-                    'document_deadline',
-                    $overdue ? "Document {$document->tracking_no} is overdue" : "Document {$document->tracking_no} is due within a day",
-                    "{$document->document_type}: " . self::short($document->particulars) . ($overdue ? '. Its processing time has lapsed.' : '. Less than a working day of its processing time is left.'),
-                    self::documentUrl($document),
-                    $overdue ? 'fa-triangle-exclamation' : 'fa-hourglass-half',
-                    $key,
-                ));
-                $sent++;
-            });
-
-        return $sent;
-    }
+    // ------------------------------------------------------------------ Time limits (for "Waiting on you")
 
     /** The processing time limit of a type, in working days (as getProcessingTimeLimit on the Documents page) */
     public static function limitDays(string $type): int
@@ -198,18 +152,6 @@ class Notifier
         }
 
         return $hours;
-    }
-
-    /** Who has the document now: the user it was forwarded to (until received), else the one holding it */
-    public static function holder(Document $document): ?User
-    {
-        if ($document->status === 'forwarded') {
-            $latest = $document->transactions->first();
-
-            return $latest?->forwarded_to_user_id ? User::find($latest->forwarded_to_user_id) : null;
-        }
-
-        return $document->user_id ? User::find($document->user_id) : null;
     }
 
     // ------------------------------------------------------------------ Helpers

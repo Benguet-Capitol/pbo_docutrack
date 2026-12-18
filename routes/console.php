@@ -21,9 +21,3 @@ Schedule::command('employees:sync-hris')
 Schedule::command('backup:run')
     ->weeklyOn(1, '01:00')
     ->withoutOverlapping();
-
-// Notifications: remind the holders of documents near or past their time limit, every weekday at 8:00 AM
-Schedule::command('documents:deadline-reminders')
-    ->weekdays()
-    ->at('08:00')
-    ->withoutOverlapping();

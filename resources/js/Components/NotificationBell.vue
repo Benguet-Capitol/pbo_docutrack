@@ -3,18 +3,18 @@
         <button
             type="button"
             class="relative inline-flex items-center justify-center rounded-md p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition duration-150"
-            :aria-label="unread ? `Notifications, ${unread} unread` : 'Notifications'"
+            :aria-label="badge ? `Notifications: ${unread} new, ${pending.length} waiting on you` : 'Notifications'"
             :aria-expanded="open"
             title="Notifications"
             @click="toggle"
         >
             <i class="fas fa-bell text-lg" :class="{ wiggle }"></i>
-            <!-- Red: unread notifications; amber: documents waiting on you (when nothing is unread) -->
+            <!-- New notices plus documents waiting on you: red when something is new or overdue, else amber -->
             <span
-                v-if="unread || pending.length"
+                v-if="badge"
                 class="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-white text-[10px] font-bold leading-[1.15rem] text-center tabular-nums ring-2 ring-white dark:ring-gray-800"
-                :class="unread ? 'bg-red-600' : 'bg-amber-500'"
-                :title="unread ? `${unread} unread` : `${pending.length} pending`"
+                :class="urgent ? 'bg-red-600' : 'bg-amber-500'"
+                :title="`${unread} new, ${pending.length} waiting on you`"
             >{{ badge > 99 ? '99+' : badge }}</span>
         </button>
 
@@ -24,79 +24,78 @@
             role="dialog"
             aria-label="Notifications"
         >
-            <!-- Tabs: Notifications | My Pending -->
-            <div class="flex items-stretch border-b border-gray-200 dark:border-gray-700" role="tablist">
-                <button
-                    v-for="t in tabs"
-                    :key="t.key"
-                    type="button"
-                    role="tab"
-                    :aria-selected="tab === t.key"
-                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 -mb-px transition-colors"
-                    :class="tab === t.key ? 'border-emerald-600 text-emerald-700 dark:text-emerald-300' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'"
-                    @click="tab = t.key"
-                >
-                    <i class="fas" :class="t.icon"></i>{{ t.label }}
-                    <span v-if="t.count" class="px-1.5 rounded-full text-[10px] tabular-nums" :class="t.tone">{{ t.count }}</span>
-                </button>
+            <!-- One list: the documents waiting on you (most urgent first), then the recent notices -->
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100"><i class="fas fa-bell mr-1.5 text-emerald-600 dark:text-emerald-400"></i>Notifications</h3>
+                <button v-if="unread" type="button" class="text-xs text-emerald-700 hover:underline dark:text-emerald-400" @click="readAll">Mark all as read</button>
             </div>
 
-            <!-- My Pending: documents waiting on you, most urgent first -->
-            <div v-if="tab === 'pending'" class="max-h-[60vh] overflow-y-auto">
-                <p v-if="loading && !pending.length" class="px-4 py-6 text-center text-xs text-gray-500"><i class="fas fa-spinner fa-spin mr-1"></i>Loading…</p>
-                <div v-else-if="!pending.length" class="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
-                    <i class="fas fa-circle-check text-2xl text-emerald-400 mb-2 block"></i>
-                    Nothing is waiting on you. Documents forwarded to you, or that you hold, are listed here.
-                </div>
-                <ul v-else class="divide-y divide-gray-100 dark:divide-gray-700">
-                    <li v-for="doc in pending" :key="doc.id">
-                        <button type="button" class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/60" @click="go(doc.url)">
-                            <span class="flex items-center gap-2">
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" :class="STATE_TONE[doc.state]">{{ doc.state }}</span>
-                                <span class="text-xs font-semibold text-gray-900 dark:text-gray-100">{{ doc.tracking_no }}</span>
-                                <span class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap" :class="doc.lapsed ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : doc.used >= 75 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'">{{ doc.left }}</span>
-                            </span>
-                            <span class="block text-[11px] text-gray-600 dark:text-gray-300 mt-1 truncate">{{ doc.document_type }} · {{ doc.particulars || '—' }}</span>
-                            <span class="block text-[10px] text-gray-400 mt-0.5"><i class="fas fa-clock mr-1"></i>Waiting {{ waited(doc.since) }}</span>
-                        </button>
-                    </li>
-                </ul>
-                <div v-if="pending.length" class="px-4 py-2 border-t border-gray-100 dark:border-gray-700 text-right">
-                    <button type="button" class="text-xs text-emerald-700 hover:underline dark:text-emerald-400" @click="go(route('documents.index'))">Open Documents <i class="fas fa-arrow-right text-[10px]"></i></button>
-                </div>
-            </div>
+            <div class="max-h-[65vh] overflow-y-auto">
+                <p v-if="loading && !loaded" class="px-4 py-6 text-center text-xs text-gray-500"><i class="fas fa-spinner fa-spin mr-1"></i>Loading…</p>
 
-            <div v-else class="max-h-[60vh] overflow-y-auto">
-                <div v-if="unread" class="px-4 py-1.5 text-right border-b border-gray-100 dark:border-gray-700">
-                    <button type="button" class="text-xs text-emerald-700 hover:underline dark:text-emerald-400" @click="readAll">Mark all as read</button>
-                </div>
-                <p v-if="loading && !items.length" class="px-4 py-6 text-center text-xs text-gray-500"><i class="fas fa-spinner fa-spin mr-1"></i>Loading…</p>
-                <div v-else-if="!items.length" class="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
-                    <i class="fas fa-bell-slash text-2xl text-gray-300 dark:text-gray-600 mb-2 block"></i>
-                    No notifications yet. You'll be told here when a document is forwarded to you, a form is filed for you, or a document you hold nears its limit.
-                </div>
-                <ul v-else class="divide-y divide-gray-100 dark:divide-gray-700">
-                    <li v-for="item in items" :key="item.id">
-                        <button
-                            type="button"
-                            class="w-full text-left flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/60"
-                            :class="{ 'bg-emerald-50/60 dark:bg-emerald-900/10': !item.read }"
-                            @click="openItem(item)"
-                        >
-                            <span class="mt-0.5 w-8 h-8 shrink-0 rounded-full grid place-items-center" :class="tone(item.kind)">
-                                <i class="fas text-xs" :class="item.icon || 'fa-bell'"></i>
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="flex items-start gap-2">
-                                    <span class="text-xs font-semibold text-gray-900 dark:text-gray-100 flex-1">{{ item.title }}</span>
-                                    <span v-if="!item.read" class="mt-1 w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-label="Unread"></span>
-                                </span>
-                                <span class="block text-[11px] text-gray-600 dark:text-gray-300 leading-snug mt-0.5">{{ item.body }}</span>
-                                <span class="block text-[10px] text-gray-400 mt-1">{{ ago(item.at) }}</span>
-                            </span>
-                        </button>
-                    </li>
-                </ul>
+                <template v-else>
+                    <!-- Waiting on you (with Documents access) -->
+                    <section v-if="canPending && pending.length">
+                        <h4 class="sticky top-0 z-10 flex items-center gap-2 px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border-y border-amber-100 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-900/40">
+                            <i class="fas fa-inbox"></i>Waiting on you
+                            <span class="ml-auto px-1.5 rounded-full text-[10px] text-white tabular-nums" :class="lapsed ? 'bg-red-600' : 'bg-amber-500'">{{ pending.length }}</span>
+                        </h4>
+                        <ul class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <li v-for="doc in shownPending" :key="doc.id">
+                                <button type="button" class="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/60" @click="go(doc.url)">
+                                    <span class="flex items-center gap-2">
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" :class="STATE_TONE[doc.state]">{{ doc.state }}</span>
+                                        <span class="text-xs font-semibold text-gray-900 dark:text-gray-100">{{ doc.tracking_no }}</span>
+                                        <span class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap" :class="doc.lapsed ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : doc.used >= 75 ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'">{{ doc.left }}</span>
+                                    </span>
+                                    <span class="block text-[11px] text-gray-600 dark:text-gray-300 mt-1 truncate">{{ doc.document_type }} · {{ doc.particulars || '—' }}</span>
+                                    <span class="block text-[10px] text-gray-400 mt-0.5"><i class="fas fa-clock mr-1"></i>Waiting {{ waited(doc.since) }}</span>
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="px-4 py-1.5 text-right">
+                            <button type="button" class="text-xs text-emerald-700 hover:underline dark:text-emerald-400" @click="go(route('documents.index'))">
+                                {{ pending.length > shownPending.length ? `All ${pending.length} in Documents` : 'Open Documents' }} <i class="fas fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Recent notices -->
+                    <section v-if="items.length">
+                        <h4 class="sticky top-0 z-10 flex items-center gap-2 px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-gray-50 text-gray-600 border-y border-gray-100 dark:bg-gray-900/40 dark:text-gray-300 dark:border-gray-700">
+                            <i class="fas fa-clock-rotate-left"></i>Recent
+                            <span v-if="unread" class="ml-auto px-1.5 rounded-full text-[10px] text-white bg-red-600 tabular-nums">{{ unread }} new</span>
+                        </h4>
+                        <ul class="divide-y divide-gray-100 dark:divide-gray-700">
+                            <li v-for="item in items" :key="item.id">
+                                <button
+                                    type="button"
+                                    class="w-full text-left flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/60"
+                                    :class="{ 'bg-emerald-50/60 dark:bg-emerald-900/10': !item.read }"
+                                    @click="openItem(item)"
+                                >
+                                    <span class="mt-0.5 w-8 h-8 shrink-0 rounded-full grid place-items-center" :class="tone(item.kind)">
+                                        <i class="fas text-xs" :class="item.icon || 'fa-bell'"></i>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-start gap-2">
+                                            <span class="text-xs font-semibold text-gray-900 dark:text-gray-100 flex-1">{{ item.title }}</span>
+                                            <span v-if="!item.read" class="mt-1 w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-label="Unread"></span>
+                                        </span>
+                                        <span class="block text-[11px] text-gray-600 dark:text-gray-300 leading-snug mt-0.5">{{ item.body }}</span>
+                                        <span class="block text-[10px] text-gray-400 mt-1">{{ ago(item.at) }}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <div v-if="!items.length && !pending.length" class="px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-circle-check text-2xl text-emerald-400 mb-2 block"></i>
+                        You're all caught up.
+                        <span class="block mt-1">{{ canPending ? 'Documents waiting on you, forms filed for you and documents you created that were ended are shown here.' : 'Forms filed for you are shown here.' }}</span>
+                    </div>
+                </template>
             </div>
         </div>
     </div>
@@ -108,9 +107,9 @@ import { router, usePage } from '@inertiajs/vue3';
 import { csrfHeaders } from '@/utils/csrf';
 
 /**
- * The notifications bell in the top bar (NotificationController), refreshed every minute, with two tabs:
- * - Notifications: the latest; opening one marks it read and goes to its record
- * - My Pending (with Documents access): the documents waiting on the user, most urgent first
+ * The notifications bell in the top bar (NotificationController), refreshed every minute. One list:
+ * - Waiting on you (with Documents access): the documents waiting on the user, most urgent first
+ * - Recent: the latest notices (forms filed for you, documents ended, forwarded to an office); opening one marks it read
  */
 interface Item { id: string; kind: string; title: string; body: string; url: string | null; icon: string; read: boolean; at: string }
 interface PendingDocument { id: number; tracking_no: string; document_type: string; particulars: string | null; state: 'To receive' | 'Pending' | 'To forward'; since: string; lapsed: boolean; used: number; left: string; url: string }
@@ -126,12 +125,13 @@ const unread = ref<number>(Number((page.props as any).notifications_unread ?? 0)
 const items = ref<Item[]>([]);
 const pending = ref<PendingDocument[]>([]);
 const canPending = ref(false);
-const tab = ref<'notifications' | 'pending'>('notifications');
-const badge = computed(() => unread.value || pending.value.length);
-const tabs = computed(() => [
-    { key: 'notifications' as const, label: 'Notifications', icon: 'fa-bell', count: unread.value, tone: 'bg-red-600 text-white' },
-    ...(canPending.value ? [{ key: 'pending' as const, label: 'My Pending', icon: 'fa-inbox', count: pending.value.length, tone: pending.value.some((d) => d.lapsed) ? 'bg-red-600 text-white' : 'bg-amber-500 text-white' }] : []),
-]);
+const loaded = ref(false);
+const lapsed = computed(() => pending.value.some((d) => d.lapsed));
+// The badge: new notices plus documents waiting on you; red when something is new or overdue
+const badge = computed(() => unread.value + pending.value.length);
+const urgent = computed(() => unread.value > 0 || lapsed.value);
+// The most urgent few; the rest are a click away in Documents
+const shownPending = computed(() => pending.value.slice(0, 8));
 const open = ref(false);
 const loading = ref(false);
 const wiggle = ref(false);
@@ -156,7 +156,7 @@ function apply(data: { unread: number; items: Item[]; pending: PendingDocument[]
     setUnread(data.unread);
     canPending.value = Array.isArray(data.pending);
     pending.value = data.pending ?? [];
-    if (!canPending.value) tab.value = 'notifications';
+    loaded.value = true;
 }
 
 async function load() {
@@ -208,7 +208,6 @@ const waited = (since: string) => {
 const tone = (kind: string) => ({
     document_forwarded: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
     document_ended: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-    document_deadline: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
     form_filed: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
 }[kind] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300');
 

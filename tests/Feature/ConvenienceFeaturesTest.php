@@ -59,20 +59,21 @@ class ConvenienceFeaturesTest extends TestCase
 
     // ------------------------------------------------------------------ Notifications
 
-    public function test_forwarding_a_document_to_a_user_notifies_them_but_not_the_forwarder(): void
+    public function test_a_document_forwarded_to_a_user_shows_as_waiting_on_them_not_as_a_notice(): void
     {
         $sender = $this->makeUser('Administrator');
         $recipient = $this->makeUser('Reviewer');
-        $document = $this->document($sender);
+        // Created a day earlier: the forward step takes the database's clock (UTC on SQLite), so it must come after
+        $document = $this->document($sender, 'pending', 'Annual Budget', now()->subDay()->toDateTimeString());
 
         $this->actingAs($sender)->postJson("/api/documents/{$document->id}/forward", ['forward_to_type' => 'user', 'forward_to_id' => $recipient->id])->assertOk();
 
-        $this->assertSame(1, $recipient->unreadNotifications()->count());
+        $this->assertSame(0, $recipient->notifications()->count(), 'Not repeated as a notice');
         $this->assertSame(0, $sender->notifications()->count());
-        $notice = $recipient->notifications()->first()->data;
-        $this->assertSame('document_forwarded', $notice['kind']);
-        $this->assertStringContainsString($document->tracking_no, $notice['title']);
-        $this->assertStringContainsString('search=' . urlencode($document->tracking_no), $notice['url']);
+        $pending = $this->actingAs($recipient)->getJson('/notifications')->assertOk()->json('pending');
+        $this->assertSame([$document->tracking_no], array_column($pending, 'tracking_no'));
+        $this->assertSame('To receive', $pending[0]['state']);
+        $this->assertStringContainsString('search=' . urlencode($document->tracking_no), $pending[0]['url']);
     }
 
     public function test_forwarding_to_an_office_notifies_those_who_receive_for_offices(): void
@@ -127,26 +128,6 @@ class ConvenienceFeaturesTest extends TestCase
         $this->assertSame(0, $admin->notifications()->count(), 'Not told of their own filing');
     }
 
-    public function test_the_holder_of_an_overdue_document_is_reminded_once_a_day(): void
-    {
-        Carbon::setTestNow('2026-12-18 08:00:00'); // a Friday
-        $holder = $this->makeUser('Reviewer');
-        $fresh = $this->makeUser('Reviewer');
-        // A simple referral has 3 working days: created 10 days ago it is overdue; created now it is not
-        $this->document($holder, 'pending', 'Referral - Simple', '2026-12-08 08:00:00');
-        $this->document($fresh, 'pending', 'Referral - Simple', '2026-12-18 07:00:00');
-
-        $this->assertSame(1, Notifier::deadlineReminders());
-        $this->assertSame(0, Notifier::deadlineReminders(), 'Not twice the same day');
-        $this->assertSame('document_deadline', $holder->notifications()->first()->data['kind']);
-        $this->assertStringContainsString('overdue', $holder->notifications()->first()->data['title']);
-        $this->assertSame(0, $fresh->notifications()->count());
-
-        Carbon::setTestNow('2026-12-21 08:00:00'); // Monday: reminded again
-        $this->assertSame(1, Notifier::deadlineReminders());
-        Carbon::setTestNow();
-    }
-
     public function test_weekend_hours_do_not_count_against_the_limit(): void
     {
         // Friday 8:00 PM to Monday 8:00 AM: 4 hours of Friday and 8 of Monday
@@ -156,9 +137,10 @@ class ConvenienceFeaturesTest extends TestCase
     public function test_users_see_and_mark_only_their_own_notifications(): void
     {
         $sender = $this->makeUser('Administrator');
-        $recipient = $this->makeUser('Reviewer');
-        $document = $this->document($sender);
-        $this->actingAs($sender)->postJson("/api/documents/{$document->id}/forward", ['forward_to_type' => 'user', 'forward_to_id' => $recipient->id]);
+        $recipient = $this->makeUser('Administrative');
+        $document = $this->document($recipient);
+        $document->update(['user_id' => $sender->id]);
+        $this->actingAs($sender)->postJson("/api/documents/{$document->id}/finalize", ['remarks' => 'Done']); // "ended" notice to its creator
         $id = $recipient->notifications()->first()->id;
 
         $this->actingAs($sender)->getJson('/notifications')->assertOk()->assertJson(['unread' => 0, 'items' => []]);
@@ -188,7 +170,7 @@ class ConvenienceFeaturesTest extends TestCase
         $this->assertSame('Overdue', $pending[0]['left']);
         $this->assertTrue($pending[0]['lapsed']);
 
-        // Without Documents access: no My Pending tab
+        // Without Documents access: no "Waiting on you"
         $this->makeRole('No Documents', ['leaves.view']);
         $this->actingAs($this->makeUser('No Documents'))->getJson('/notifications')->assertOk()->assertJsonPath('pending', null);
         Carbon::setTestNow();

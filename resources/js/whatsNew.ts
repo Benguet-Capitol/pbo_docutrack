@@ -34,14 +34,14 @@ const PERSONNEL_FORMS = ['leaves.view', 'travel_orders.view', 'pass_slips.view',
 export const RELEASES: Release[] = [
     {
         id: '2026-12-18',
-        title: 'Notifications, My Pending, Excel export and more',
+        title: 'Notifications, Excel export, shortcuts and more',
         notes: [
-            { area: 'general', icon: 'fa-bell', text: '**Notifications** (the bell, top right): a document forwarded to you, a form filed for you, and a reminder when a document you hold is near or past its limit.' },
+            { area: 'general', icon: 'fa-bell', text: '**Notifications** (the bell, top right): a form filed for you, and a document you created that was ended.' },
             { area: 'general', icon: 'fa-keyboard', text: '**Keyboard shortcuts**: **N** opens a page\'s Create form, **G** then a letter goes to a module, and **?** lists them all (also under your name, top right).' },
             { area: 'general', icon: 'fa-floppy-disk', text: 'Create forms keep a **draft**: if the window closes or the connection drops, **Restore** it the next time.' },
             { area: 'general', icon: 'fa-sliders', text: 'Each list now **remembers** your page size, year, sorting and filters.' },
             { area: 'general', icon: 'fa-circle-question', text: 'Every page has a **(?)** guide and an **(i)** link to its Feature Map.', permission: 'feature_map.view' },
-            { area: 'docutrack', icon: 'fa-inbox', text: '**My Pending** in the bell: the documents waiting on you, most urgent first, with how long each has waited and the time left.', permission: 'documents.view', guide: 'documents' },
+            { area: 'docutrack', icon: 'fa-inbox', text: 'The bell also lists the documents **waiting on you** (to receive, pending or to forward), most urgent first, with how long each has waited and the time left; overdue ones turn it red.', permission: 'documents.view', guide: 'documents' },
             { area: 'docutrack', icon: 'fa-file-excel', text: 'Documents: **Export** the list, with its current filters, as an Excel file.', permission: 'documents.view' },
             { area: 'admin', icon: 'fa-file-excel', text: 'Leaves, Travel Orders, Pass Slips, Time Slips, Tardiness and Certificates of Appearance: **Export** the list, with its current filters, as an Excel file.', permission: PERSONNEL_FORMS },
             { area: 'system', icon: 'fa-list-check', text: 'Activity Logs: an **IP Address** column, **50** entries a page by default, and **Export** of the entries the filters show.', permission: 'activity_logs.view' },

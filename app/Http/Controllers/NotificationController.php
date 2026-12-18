@@ -32,7 +32,7 @@ class NotificationController extends Controller
     }
 
     /**
-     * My Pending (the bell's second tab): the documents waiting on this user, most urgent first.
+     * "Waiting on you" (the top of the bell): the documents waiting on this user, most urgent first.
      * To receive: forwarded to them · Pending: received, being worked on · To forward: created, not yet forwarded
      */
     private function pending(User $user): array
