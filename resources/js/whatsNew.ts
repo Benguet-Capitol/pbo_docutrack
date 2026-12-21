@@ -33,6 +33,15 @@ const PERSONNEL_FORMS = ['leaves.view', 'travel_orders.view', 'pass_slips.view',
 
 export const RELEASES: Release[] = [
     {
+        id: '2026-12-21',
+        title: 'Favorites, Ctrl+S and Stay signed in',
+        notes: [
+            { area: 'general', icon: 'fa-star', text: '**Favorites** (the star, top right): **Add this page** (with its search), or click the star beside a search result. Rename or remove them there.' },
+            { area: 'general', icon: 'fa-keyboard', text: '**Ctrl+S** (or **Ctrl+Enter**) saves the open form, and **N** opens a page\'s Create form. Press **?** for all the shortcuts.' },
+            { area: 'general', icon: 'fa-hourglass-half', text: 'Two minutes before you would be signed out for no activity, a warning counts down: click **Stay signed in** to keep working.' },
+        ],
+    },
+    {
         id: '2026-12-18',
         title: 'Notifications, Excel export, shortcuts and more',
         notes: [
@@ -50,7 +59,8 @@ export const RELEASES: Release[] = [
     },
 ];
 
-export const LATEST = RELEASES[0]?.id ?? '';
+/** The newest update (by date, wherever it sits in the list) */
+export const LATEST = RELEASES.reduce((latest, r) => (r.id > latest ? r.id : latest), '');
 
 /** A note's permission: none (everyone), one key, or a list (any of them) */
 export const allowed = (note: ReleaseNote, can: (permission: string) => boolean) =>

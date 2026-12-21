@@ -228,10 +228,19 @@ const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape') open.value = false;
 };
 
-// The count, every minute (only while the tab is visible)
+// The count, every minute: only while the tab is visible and the user is active (within 10 minutes), so an idle
+// screen doesn't keep the session alive forever (SessionTimeout signs it out as usual)
+const IDLE_MS = 10 * 60 * 1000;
+const ACTIVITY = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+let lastActive = Date.now();
+const onActivity = () => {
+    const wasIdle = Date.now() - lastActive > IDLE_MS;
+    lastActive = Date.now();
+    if (wasIdle) refresh();
+};
 let timer: ReturnType<typeof setInterval> | undefined;
 const refresh = async () => {
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible' || Date.now() - lastActive > IDLE_MS) return;
     try {
         const response = await fetch('/notifications', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (response.ok) {
@@ -245,12 +254,14 @@ const refresh = async () => {
 onMounted(() => {
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    ACTIVITY.forEach((name) => window.addEventListener(name, onActivity, { passive: true }));
     refresh();
     timer = setInterval(refresh, 60_000);
 });
 onBeforeUnmount(() => {
     document.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey);
+    ACTIVITY.forEach((name) => window.removeEventListener(name, onActivity));
     clearInterval(timer);
 });
 </script>

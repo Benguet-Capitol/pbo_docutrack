@@ -121,7 +121,7 @@
                 <div class="flex flex-wrap items-center justify-center gap-3 p-6 border-t-2 border-gray-200 rounded-b-lg dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
                     <button
                         v-if="!readOnly"
-                        @click="submit"
+                        @click="submit" data-shortcut="save" aria-keyshortcuts="Control+S"
                         :disabled="saving || !form.name.trim() || (!!role && !hasChanges)"
                         class="inline-flex items-center gap-2 px-5 py-3 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-all duration-200 disabled:opacity-60"
                     >

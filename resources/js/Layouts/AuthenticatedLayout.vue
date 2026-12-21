@@ -6,6 +6,8 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import Footer from '@/Components/Footer.vue';
 import GlobalSearch from '@/Components/GlobalSearch.vue';
 import NotificationBell from '@/Components/NotificationBell.vue';
+import FavoritesButton from '@/Components/FavoritesButton.vue';
+import SessionTimeout from '@/Components/SessionTimeout.vue';
 import KeyboardShortcuts from '@/Components/KeyboardShortcuts.vue';
 import WhatsNew from '@/Components/WhatsNew.vue';
 import { usePermissions } from '@/Composables/usePermissions';
@@ -70,7 +72,8 @@ const toggleDarkMode = () => {
 
                     <!-- Dark Mode Toggle & Settings Dropdown -->
                     <div class="flex items-center gap-2 sm:gap-4">
-                        <!-- Notifications -->
+                        <!-- Favorites (the star) and Notifications -->
+                        <FavoritesButton />
                         <NotificationBell />
 
                         <!-- Dark Mode Toggle Button -->
@@ -161,6 +164,8 @@ const toggleDarkMode = () => {
             <!-- Shortcuts (N: Create) and the notes after an update -->
             <KeyboardShortcuts />
             <WhatsNew ref="whatsNew" />
+            <!-- "You are about to be signed out" with Stay signed in -->
+            <SessionTimeout />
         </div>
     </div>
 </template>

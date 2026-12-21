@@ -44,6 +44,7 @@ import { usePermissions } from '@/Composables/usePermissions';
  * Page-wide keyboard shortcuts (as on pbo-registryV2), and the "?" sheet listing the ones this user can use
  * ("/" and Ctrl K live in GlobalSearch). Not while typing in a field, nor while a window (modal) is open.
  * - N: the page's Create button (marked data-shortcut="create")
+ * - Ctrl+S / Ctrl+Enter: the open form's Save (marked data-shortcut="save"; never Delete or End)
  * - G then a letter: go to a module the user can open
  * - ?: this list (also "Keyboard shortcuts" in the user menu, through the shortcuts:open event)
  */
@@ -73,6 +74,7 @@ const sections = computed(() => [
         items: [
             ...(can('global_search.use') ? [{ keys: ['/'], alt: ['Ctrl', 'K'], label: 'Search records' }] : []),
             { keys: ['N'], label: "Create a new record (the page's Create button)" },
+            { keys: ['Ctrl', 'S'], alt: ['Ctrl', 'Enter'], label: 'Save the open form (once nothing is left to fill in)' },
             { keys: ['?'], label: 'Show this list' },
             { keys: ['Esc'], label: 'Close a menu, the notifications or this list' },
         ],
@@ -109,6 +111,18 @@ const onKey = (event: KeyboardEvent) => {
             event.preventDefault();
             showSheet.value = false;
         }
+        return;
+    }
+
+    // Ctrl+S / Ctrl+Enter: the open form's Save (even while typing in it), never the browser's "Save page"
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && (event.key === 's' || event.key === 'S' || event.key === 'Enter')) {
+        const shown = Array.from(document.querySelectorAll<HTMLElement>('[data-shortcut="save"]')).filter((el) => el.offsetParent !== null);
+        if (event.key === 'Enter' && !shown.length) return; // Ctrl+Enter elsewhere keeps its usual meaning
+        event.preventDefault();
+        if (event.repeat) return;
+        const save = shown[shown.length - 1]; // the window in front is rendered last
+        if (save && !(save as HTMLButtonElement).disabled) save.click();
+        else flash(save ? 'Fill in what the form still needs before saving.' : 'Nothing to save here. Ctrl+S saves an open form.');
         return;
     }
 

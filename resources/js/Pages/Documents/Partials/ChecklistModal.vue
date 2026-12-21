@@ -246,7 +246,7 @@
                     </button>
                     <button
                         v-if="editingDocument"
-                        @click="saveChecklistChanges"
+                        @click="saveChecklistChanges" data-shortcut="save" aria-keyshortcuts="Control+S"
                         class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95"
                     >
                         <i class="fas fa-save"></i>
@@ -254,7 +254,7 @@
                     </button>
                     <button
                         v-else
-                        @click="saveDocumentWithChecklist"
+                        @click="saveDocumentWithChecklist" data-shortcut="save" aria-keyshortcuts="Control+S"
                         class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800 rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95"
                     >
                         <i class="fas fa-save"></i>

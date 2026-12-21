@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
+import { useFavorites } from '@/Composables/useFavorites';
 
 // Navbar search (as in pbo-registryV2) across Documents, Records, Leaves, Travel Orders, Pass Slips, Time Slips, Tardiness
 // and Certificates of Appearance. Press "/" (or Ctrl+K) to jump here; arrows pick a result, Enter opens it.
@@ -68,6 +69,15 @@ watch(query, (value) => {
         }
     }, 250);
 });
+
+// The star beside a result: add it to (or remove it from) Favorites
+const favorites = useFavorites();
+const favoriteFor = favorites.favoriteFor;
+const toggleFavorite = (item: SearchItem, icon: string) => {
+    const existing = favorites.favoriteFor(item.url);
+    if (existing) favorites.remove(existing);
+    else favorites.starRecord(item, icon);
+};
 
 const go = (item: SearchItem | undefined) => {
     if (!item) return;
@@ -258,11 +268,10 @@ onBeforeUnmount(() => {
                                     <i class="fas text-emerald-600 dark:text-emerald-400" :class="group.icon"></i>{{ group.label }}
                                     <span class="ml-auto font-semibold normal-case tracking-normal text-gray-400">{{ group.items.length }}</span>
                                 </p>
+                                <div v-for="item in group.items" :key="item.url" class="relative">
                                 <button
-                                    v-for="item in group.items"
-                                    :key="item.url"
                                     type="button"
-                                    class="result-row w-full flex items-center gap-3 text-left pl-3.5 pr-4 py-2 text-xs border-l-[3px] transition-colors duration-150"
+                                    class="result-row w-full flex items-center gap-3 text-left pl-3.5 pr-11 py-2 text-xs border-l-[3px] transition-colors duration-150"
                                     :class="indexOf(item) === active
                                         ? 'border-emerald-500 bg-emerald-50 dark:bg-gray-700'
                                         : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-700'"
@@ -285,6 +294,18 @@ onBeforeUnmount(() => {
                                         :class="indexOf(item) === active ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1'"
                                     ></i>
                                 </button>
+                                <!-- Star it (Favorites, the star in the top bar) -->
+                                <button
+                                    type="button"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-1 text-[11px] transition-colors"
+                                    :class="favoriteFor(item.url) ? 'text-amber-500 hover:text-amber-600 dark:text-amber-400' : 'text-gray-300 hover:text-amber-500 dark:text-gray-500'"
+                                    :title="favoriteFor(item.url) ? 'Remove from Favorites' : 'Add to Favorites'"
+                                    :aria-label="favoriteFor(item.url) ? 'Remove from Favorites' : 'Add to Favorites'"
+                                    @mousedown.prevent.stop="toggleFavorite(item, group.icon)"
+                                >
+                                    <i :class="favoriteFor(item.url) ? 'fas fa-star' : 'far fa-star'"></i>
+                                </button>
+                                </div>
                             </div>
                         </div>
 

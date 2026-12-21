@@ -193,7 +193,7 @@
                         View / Edit Checklist
                     </button>
                     <button
-                        @click="handleUpdateDocument"
+                        @click="handleUpdateDocument" data-shortcut="save" aria-keyshortcuts="Control+S"
                         :disabled="missingDocumentFields.length > 0 || !documentHasChanges"
                         class="inline-flex items-center gap-2 px-5 py-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     >

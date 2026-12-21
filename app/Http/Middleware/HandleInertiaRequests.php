@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Favorites;
 use App\Services\RoleService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -35,7 +36,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => $request->user() ? RoleService::getUserPermissions($request->user()) : [],
+                // Minutes of no requests before the session ends, for the "about to sign you out" warning (SessionTimeout.vue)
+                'session_lifetime' => (int) config('session.lifetime'),
             ],
+            // The star's Favorites in the top bar, each re-checked against the user's permissions ([] before `migrate`)
+            'favorites' => fn () => $request->user() ? Favorites::forUser($request->user()) : [],
             // The bell's count on every page (it then refreshes itself)
             'notifications_unread' => function () use ($request) {
                 try {

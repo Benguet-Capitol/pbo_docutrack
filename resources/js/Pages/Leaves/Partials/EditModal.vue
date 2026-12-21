@@ -113,7 +113,7 @@
                     <!-- Modal Footer -->
                     <div class="flex flex-wrap items-center justify-center gap-3 p-6 border-t-2 border-gray-200 rounded-b-lg dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
                         <button
-                            @click="$emit('confirm')"
+                            @click="$emit('confirm')" data-shortcut="save" aria-keyshortcuts="Control+S"
                             :disabled="loading || !canSubmit"
                             class="inline-flex items-center gap-2 px-5 py-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >

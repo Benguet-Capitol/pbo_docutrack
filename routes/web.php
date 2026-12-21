@@ -69,6 +69,16 @@ Route::middleware('auth')->group(function () {
     // "What's new" after an update: remembered per user
     Route::post('/whats-new/seen', [\App\Http\Controllers\WhatsNewController::class, 'seen'])->name('whats-new.seen');
 
+    // Favorites (the star in the top bar): the signed-in user's own
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('/favorites', [\App\Http\Controllers\FavoriteController::class, 'store'])->name('favorites.store');
+        Route::patch('/favorites/{fingerprint}', [\App\Http\Controllers\FavoriteController::class, 'update'])->where('fingerprint', '[0-9a-f]{40}')->name('favorites.update');
+        Route::delete('/favorites/{fingerprint}', [\App\Http\Controllers\FavoriteController::class, 'destroy'])->where('fingerprint', '[0-9a-f]{40}')->name('favorites.destroy');
+    });
+
+    // "Stay signed in" (SessionTimeout.vue): any request keeps the session alive; this one does nothing else
+    Route::get('/session/keep-alive', fn () => response()->noContent())->name('session.keep-alive');
+
     // Export to Excel: the rows a list page shows with its filters (ExportController)
     Route::post('/export/xlsx', [\App\Http\Controllers\ExportController::class, 'xlsx'])->middleware('throttle:20,1')->name('export.xlsx');
 
