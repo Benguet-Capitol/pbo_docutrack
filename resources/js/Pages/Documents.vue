@@ -44,6 +44,7 @@
                     </div>
                     <p class="text-lg font-medium text-gray-600 dark:text-gray-400">No documents found</p>
                     <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">Get started by creating a new document</p>
+                    <HolidayLine />
                 </div>
 
                 <DocumentsTable v-else-if="viewMode === 'table'" />
@@ -67,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import HolidayLine from '@/Components/Seasonal/HolidayLine.vue';
 import { useDraft } from '@/Composables/useDraft';
 import DraftNotice from '@/Components/DraftNotice.vue';
 import FeatureMapLink from '@/Components/FeatureMapLink.vue';

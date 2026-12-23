@@ -46,6 +46,8 @@
                             : 'text-red-700 dark:text-red-200'
                     ]" v-html="sanitizeBasicHtml(notification.detail)">
                     </p>
+                    <!-- Holiday Season look: a light line under a save -->
+                    <p v-if="notification.extra" class="text-[11px] mt-1.5 italic opacity-80" :class="notification.severity === 'success' ? 'text-green-700 dark:text-green-200' : 'text-blue-700 dark:text-blue-200'"><i class="fas fa-star text-amber-500 mr-1"></i>{{ notification.extra }}</p>
                 </div>
                 <button
                     @click="removeNotification(notification.id)"
@@ -67,6 +69,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import { savedLine } from '@/seasonal';
 // Messages may use <strong>/<br> for emphasis, but record names inside them are user-entered: only basic tags render
 import { sanitizeBasicHtml } from '@/utils/html';
 
@@ -76,6 +80,7 @@ interface Notification {
     summary: string;
     detail: string;
     life: number;
+    extra?: string;
 }
 
 const notifications = ref<Notification[]>([]);
@@ -88,14 +93,26 @@ let notificationId = 0;
  * @param detail - Notification message
  * @param life - Duration in milliseconds before auto-removal
  */
-const add = (severity: 'success' | 'info' | 'error', summary: string, detail: string, life: number = 3000) => {
+const page = usePage();
+// Holiday Season look (App\Support\Season): a light line under a save (Success, or an Updated / Saved info); never under deletes, warnings or errors
+const holidayLine = (severity: string, summary: string, detail: string) => {
+    if (!(page.props as any).season?.active || /delet|remov|fail|warn/i.test(summary)) return '';
+    if (severity === 'success' || (severity === 'info' && /updat|sav/i.test(`${summary} ${detail}`))) return savedLine(`${summary} ${detail}`, page.component);
+    return '';
+};
+
+// plain: no holiday line under it (the holiday welcome toast already is one)
+const add = (severity: 'success' | 'info' | 'error', summary: string, detail: string, life: number = 3000, plain = false) => {
     const id = ++notificationId;
+    const extra = plain ? '' : holidayLine(severity, summary, detail);
+    if (extra) life += 2500;
     notifications.value.push({
         id,
         severity,
         summary,
         detail,
-        life
+        life,
+        extra
     });
 
     // Auto-remove notification after specified time

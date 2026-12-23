@@ -33,6 +33,13 @@ const PERSONNEL_FORMS = ['leaves.view', 'travel_orders.view', 'pass_slips.view',
 
 export const RELEASES: Release[] = [
     {
+        id: '2026-12-23',
+        title: 'Maligayang Pasko at Manigong Bagong Taon!',
+        notes: [
+            { area: 'general', icon: 'fa-star', text: 'A **holiday season look** until January 6: Christmas and New Year lights across the top bar, a holiday season scene in each page header, a countdown to Christmas and the New Year, light snowfall behind the pages, a greeting on the sign-in page and in the footer, and a few light messages along the way. Records, warnings and printouts are unchanged. If you prefer the usual look, turn it off under **Profile → Holiday Season look**.' },
+        ],
+    },
+    {
         id: '2026-12-21',
         title: 'Favorites, Ctrl+S and Stay signed in',
         notes: [

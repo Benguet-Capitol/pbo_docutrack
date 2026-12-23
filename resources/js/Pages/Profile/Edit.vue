@@ -8,6 +8,8 @@ import PageHead from '@/Components/PageHead.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
 import MyLeavesAndFilings from './Partials/MyLeavesAndFilings.vue';
+import HolidayLook from './Partials/HolidayLook.vue';
+import HolidayCountdown from '@/Components/Seasonal/HolidayCountdown.vue';
 import { PROFILE_CARD } from './Partials/profileStyles';
 
 // Laid out as pbo-registryV2's profile: the user's leaves and filings (PBO staff), then their profile and password side by side
@@ -22,7 +24,7 @@ const props = defineProps<{
 const toastRef = ref<InstanceType<typeof Toast> | null>(null);
 const showStatus = (status?: string | null) => {
     if (!status) return;
-    const title = /filed\.$/.test(status) ? 'Filed' : /updated\.$/.test(status) ? 'Updated' : 'Success';
+    const title = /filed\.$/.test(status) ? 'Filed' : /updated\.$/.test(status) ? 'Updated' : /^The holiday season look/.test(status) ? 'Holiday Season look' : 'Success';
     toastRef.value?.add('success', title, status, 4000);
 };
 onMounted(() => showStatus(props.status));
@@ -40,7 +42,9 @@ watch(() => props.status, (status) => showStatus(status));
                     <p class="text-[10.5px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-0.5">Provincial Budget Office</p>
                     <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Profile<FeatureMapLink module="profile" /></h2>
                 </div>
-                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                    <!-- Holiday Season look: the countdown, left of the breadcrumb -->
+                    <span class="empty:hidden mr-1"><HolidayCountdown /></span>
                     <Link :href="route('dashboard')" class="hover:text-emerald-600 dark:hover:text-emerald-400"><i class="fas fa-house mr-1"></i>Dashboard</Link>
                     <i class="fas fa-chevron-right text-[9px]"></i>
                     <span class="font-semibold text-gray-700 dark:text-gray-200">Profile</span>
@@ -67,6 +71,10 @@ watch(() => props.status, (status) => showStatus(status));
                 </div>
                 <div :class="PROFILE_CARD">
                     <UpdatePasswordForm />
+                </div>
+                <!-- Holiday Season look: only during its dates -->
+                <div v-if="$page.props.season" :class="PROFILE_CARD">
+                    <HolidayLook />
                 </div>
             </div>
         </div>

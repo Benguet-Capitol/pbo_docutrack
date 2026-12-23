@@ -10,7 +10,9 @@
                         <GuideButton page="feature-map" />
                     </div>
                 </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
+                <p class="flex flex-wrap items-center text-xs text-gray-500 dark:text-gray-400">
+                    <!-- Holiday Season look: the countdown, left of the breadcrumb -->
+                    <span class="empty:hidden mr-3"><HolidayCountdown /></span>
                     <Link :href="route('feature-map.index')" class="hover:text-emerald-600">Feature Map</Link>
                     <span class="mx-1.5">/</span>{{ spec.title }}
                 </p>
@@ -178,6 +180,7 @@
 
 <script setup lang="ts">
 import GuideButton from '@/Components/GuideButton.vue';
+import HolidayCountdown from '@/Components/Seasonal/HolidayCountdown.vue';
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';

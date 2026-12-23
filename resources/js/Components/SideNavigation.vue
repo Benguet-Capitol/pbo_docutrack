@@ -38,6 +38,8 @@ const closeSidebar = () => {
 // mouseleave, which left the menu stuck open after tapping close.
 const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const page = usePage();
+// Holiday Season look (App\Support\Season, as on pbo-registryV2): the gold star on the page you are on
+const seasonOn = computed(() => !!(page.props as any).season?.active);
 
 const auth = computed(() => page.props.auth.user);
 const userInitial = computed(() => auth.value?.name?.charAt(0).toUpperCase() || 'U');
@@ -138,6 +140,9 @@ const handleSidebarHover = (hovered: boolean) => {
             </button>
         </div>
 
+        <!-- Holiday Season look (as on pbo-registryV2): the footer's red, gold and green ribbon under the title, while the sidebar is open -->
+        <div v-if="seasonOn" v-show="isSidebarOpen || isSidebarHovered" class="mt-3 mx-3 h-[3px] flex-shrink-0 rounded-full bg-gradient-to-r from-[#7f1d1d] via-[#c9a24d] to-[#14532d] dark:from-[#b91c1c] dark:via-[#cba15a] dark:to-[#15803d] print:hidden" aria-hidden="true"></div>
+
         <!-- Navigation Content -->
         <nav
             class="flex flex-col flex-1 gap-0.5 px-2 sidebar-scroll"
@@ -150,11 +155,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('dashboard')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-tachometer-alt text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Dashboard</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('dashboard')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Section Divider -->
@@ -173,11 +180,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('documents.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-file-alt text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Documents</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('documents.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Records Link -->
@@ -188,11 +197,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('records.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-archive text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Records</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('records.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Section Divider -->
@@ -211,11 +222,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('locator-chart.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-map-location-dot text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Locator Chart</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('locator-chart.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Leaves Link -->
@@ -226,11 +239,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('leaves.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-calendar-alt text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Leaves</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('leaves.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Travel Orders Link -->
@@ -241,11 +256,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('travel-orders.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-bus text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Travel Orders</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('travel-orders.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Pass Slips Link -->
@@ -256,11 +273,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('pass-slips.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-file-contract text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Pass Slips</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('pass-slips.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Time Slips Link -->
@@ -271,11 +290,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('time-slips.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-hourglass-half text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Time Slips</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('time-slips.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Tardiness/Undertime Link -->
@@ -286,11 +307,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('tardiness.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-clock text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Tardiness/Undertime</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('tardiness.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Certificates of Appearance Link -->
@@ -301,11 +324,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('certificates-of-appearance.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-location-dot text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Certificates of Appearance</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('certificates-of-appearance.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Auxiliary Section Divider -->
@@ -324,11 +349,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('users.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-users text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Users</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('users.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Roles & Permissions Link -->
@@ -339,11 +366,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('roles-permissions.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-user-shield text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Roles &amp; Permissions</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('roles-permissions.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Employees Link -->
@@ -354,11 +383,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('employees.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-briefcase text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Employees</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('employees.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Offices Link -->
@@ -369,11 +400,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('offices.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-building text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Offices</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('offices.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Municipalities Link -->
@@ -384,11 +417,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('municipalities.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-city text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Municipalities</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('municipalities.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- System Section Divider -->
@@ -407,11 +442,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('activity-logs.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-history text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Activity Logs</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('activity-logs.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Connections Link -->
@@ -422,11 +459,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('connections.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-plug text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Connections</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('connections.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Feature Map Link: what each module does, its process and rules -->
@@ -437,11 +476,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('feature-map.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-diagram-project text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Feature Map</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('feature-map.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
 
             <!-- Trash Link -->
@@ -452,11 +493,13 @@ const handleSidebarHover = (hovered: boolean) => {
                     route().current('trash.*')
                         ? 'text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-md hover:from-emerald-600 hover:to-emerald-700'
                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:shadow-sm',
-                    'flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
+                    'relative flex-shrink-0 flex items-center gap-3 px-3 py-1.5 transition-all rounded-lg overflow-hidden',
                 ]"
             >
                 <i class="fas fa-trash-alt text-xl flex-shrink-0 dark:text-gray-100" aria-hidden="true"></i>
                 <span class="text-sm font-medium whitespace-nowrap" v-show="isSidebarOpen || isSidebarHovered">Trash</span>
+                <!-- Holiday Season look: a small gold star (parol) marks the page you are on -->
+                <i v-if="seasonOn && route().current('trash.*')" class="holiday-star fas fa-star text-[9px] text-[#f5d27a] drop-shadow-[0_0_3px_rgba(245,210,122,0.9)] flex-shrink-0" :class="isSidebarOpen || isSidebarHovered ? 'ml-auto' : 'absolute top-1 right-1.5'" aria-hidden="true"></i>
             </Link>
         </nav>
 

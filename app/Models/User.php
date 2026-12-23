@@ -56,6 +56,8 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            // Holiday Season look (App\Support\Season): false = turned off by the user; null = on
+            'holiday_look' => 'boolean',
         ];
     }
 

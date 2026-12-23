@@ -6,8 +6,10 @@
         </div>
         <p class="text-lg font-medium text-gray-600 dark:text-gray-400">No employees found</p>
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">Get started by creating a new employee</p>
+        <HolidayLine />
     </div>
 </template>
 
 <script setup lang="ts">
+import HolidayLine from '@/Components/Seasonal/HolidayLine.vue';
 </script>

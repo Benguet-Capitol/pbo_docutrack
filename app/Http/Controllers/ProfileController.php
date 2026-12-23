@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\SharedFilingController;
 use App\Http\Controllers\Api\V1\SharedLeaveController;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -50,6 +51,15 @@ class ProfileController extends Controller
         $request->user()->fill($request->validated())->save();
 
         return Redirect::route('profile.edit')->with('status', 'Your profile has been updated.');
+    }
+
+    /** Profile → Holiday Season look: on unless the user turns it off (App\Support\Season); not an Activity Log entry */
+    public function updateHolidayLook(Request $request): RedirectResponse
+    {
+        $on = (bool) $request->validate(['on' => 'required|boolean'])['on'];
+        User::whereKey($request->user()->id)->update(['holiday_look' => $on ? null : false]);
+
+        return back()->with('status', $on ? 'The holiday season look is on.' : 'The holiday season look is off for you.');
     }
 
     /** No self-delete: accounts are removed only by administrators (Users) */

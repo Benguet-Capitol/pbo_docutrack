@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import SideNavigation from '@/Components/SideNavigation.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
@@ -10,8 +10,14 @@ import FavoritesButton from '@/Components/FavoritesButton.vue';
 import SessionTimeout from '@/Components/SessionTimeout.vue';
 import KeyboardShortcuts from '@/Components/KeyboardShortcuts.vue';
 import WhatsNew from '@/Components/WhatsNew.vue';
+import HolidayBackdrop from '@/Components/Seasonal/HolidayBackdrop.vue';
+import HolidayCountdown from '@/Components/Seasonal/HolidayCountdown.vue';
+import HolidayGarland from '@/Components/Seasonal/HolidayGarland.vue';
+import HolidayHeaderScene from '@/Components/Seasonal/HolidayHeaderScene.vue';
+import HolidaySnow from '@/Components/Seasonal/HolidaySnow.vue';
+import { markSignedOut } from '@/seasonal';
 import { usePermissions } from '@/Composables/usePermissions';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 
 const showingSideNavigation = ref(true);
 const isSidebarOpen = ref(false);
@@ -20,6 +26,11 @@ const isSidebarOpen = ref(false);
 const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const isDarkMode = ref(false);
 const { can } = usePermissions();
+// Holiday Season look (App\Support\Season, as on pbo-registryV2): lights, header scene, snow; see-through backgrounds so the snow shows
+const page = usePage();
+// Pages whose header has a breadcrumb: the countdown sits left of it there, not in the corner
+const OWN_BREADCRUMB = ['Profile/Edit', 'FeatureMap/Module'];
+const seasonOn = computed(() => !!(page.props as any).season?.active);
 const whatsNew = ref<InstanceType<typeof WhatsNew> | null>(null);
 // The keyboard shortcuts list (KeyboardShortcuts listens for this)
 const openShortcuts = () => window.dispatchEvent(new Event('shortcuts:open'));
@@ -48,13 +59,15 @@ const toggleDarkMode = () => {
 <template>
     <div class="flex min-h-screen bg-gradient-to-br from-gray-100 via-emerald-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
         <!-- Side Navigation Component -->
+        <HolidaySnow />
         <SideNavigation :show="showingSideNavigation" v-model:isOpen="isSidebarOpen" />
 
         <!-- Main Content Area with Left Margin for Sidebar -->
-        <div :class="['flex-1 flex flex-col min-w-0', isSidebarOpen ? 'md:ml-64' : 'md:ml-16']">
+        <div :class="['relative flex-1 flex flex-col min-w-0', isSidebarOpen ? 'md:ml-64' : 'md:ml-16']">
             <!-- Top Navigation (User Profile & Logout) -->
-            <nav class="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                <div class="mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+            <nav class="relative border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                <HolidayBackdrop />
+                <div class="relative z-10 mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-3">
                         <!-- Hamburger Menu for Small Screens (below md the sidebar is fully hidden until opened) -->
                         <button
@@ -72,10 +85,6 @@ const toggleDarkMode = () => {
 
                     <!-- Dark Mode Toggle & Settings Dropdown -->
                     <div class="flex items-center gap-2 sm:gap-4">
-                        <!-- Favorites (the star) and Notifications -->
-                        <FavoritesButton />
-                        <NotificationBell />
-
                         <!-- Dark Mode Toggle Button -->
                         <button
                             @click="toggleDarkMode"
@@ -88,6 +97,11 @@ const toggleDarkMode = () => {
                             <!-- Moon Icon (Dark Mode) -->
                             <i v-else class="fas fa-moon text-lg"></i>
                         </button>
+
+                        <!-- Favorites (the star) and Notifications -->
+                        <FavoritesButton />
+                        <NotificationBell />
+
 
                         <!-- Settings Dropdown -->
                         <div class="relative">
@@ -131,6 +145,7 @@ const toggleDarkMode = () => {
                                     <DropdownLink
                                         :href="route('logout')"
                                         method="post"
+                                        @click="markSignedOut"
                                         as="button"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
                                     >
@@ -142,19 +157,25 @@ const toggleDarkMode = () => {
                     </div>
                 </div>
             </nav>
+            <!-- Holiday Season look: the after-hours line and New Year confetti -->
+            <HolidayGarland />
 
             <!-- Page Heading -->
             <header
-                class="bg-gradient-to-r from-gray-50 to-emerald-50 dark:from-gray-800 dark:to-gray-700 border-b border-emerald-200 dark:border-emerald-900"
+                class="relative border-b border-emerald-200 dark:border-emerald-900"
+                :class="seasonOn ? 'bg-gradient-to-r from-gray-50/60 to-emerald-50/60 dark:from-gray-800/60 dark:to-gray-700/60' : 'bg-gradient-to-r from-gray-50 to-emerald-50 dark:from-gray-800 dark:to-gray-700'"
                 v-if="$slots.header"
             >
-                <div class="mx-auto px-4 py-6 sm:px-6 lg:px-8">
+                <HolidayHeaderScene />
+                <div class="relative mx-auto px-4 py-6 sm:px-6 lg:px-8">
+                    <!-- Holiday Season look: the countdown to Christmas, then the New Year, in the header's top right (above the title on phones); pages with a breadcrumb show it left of theirs -->
+                    <div v-if="seasonOn && !OWN_BREADCRUMB.includes(page.component)" class="mb-2 flex justify-end empty:hidden sm:mb-0 sm:absolute sm:top-1.5 sm:right-6 lg:right-8"><HolidayCountdown /></div>
                     <slot name="header" />
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 bg-gradient-to-br from-gray-100 via-emerald-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+            <main class="relative flex-1" :class="seasonOn ? '' : 'bg-gradient-to-br from-gray-100 via-emerald-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900'">
                 <slot />
             </main>
 

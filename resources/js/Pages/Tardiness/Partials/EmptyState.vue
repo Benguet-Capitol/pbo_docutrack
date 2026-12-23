@@ -5,10 +5,12 @@
         </div>
         <p class="text-lg font-medium text-gray-600 dark:text-gray-400">{{ title }}</p>
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">{{ message }}</p>
+        <HolidayLine />
     </div>
 </template>
 
 <script setup lang="ts">
+import HolidayLine from '@/Components/Seasonal/HolidayLine.vue';
 defineProps<{
     title: string;
     message: string;

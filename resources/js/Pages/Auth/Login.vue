@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
 import PageHead from '@/Components/PageHead.vue';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
+import HolidayBackdrop from '@/Components/Seasonal/HolidayBackdrop.vue';
+import HolidaySnow from '@/Components/Seasonal/HolidaySnow.vue';
+import { pick } from '@/seasonal';
 import { computed, nextTick, onMounted, ref } from 'vue';
 
 defineProps<{
@@ -60,6 +63,22 @@ const MODULES = [
     { icon: 'fa-map-location-dot', label: 'Locator Chart' },
 ];
 
+// Holiday Season look (App\Support\Season, as on pbo-registryV2): a card with one line per visit, and a sign-off line right after signing out
+const page = usePage();
+const holiday = computed(() => (page.props as any).season?.active ? (page.props as any).season : null);
+const holidayLine = pick('greeting');
+const signedOutLine = ref('');
+onMounted(() => {
+    try {
+        if (sessionStorage.getItem('season:signedOut')) {
+            sessionStorage.removeItem('season:signedOut');
+            signedOutLine.value = pick('signedOut');
+        }
+    } catch {
+        // Storage blocked: no sign-off line
+    }
+});
+
 // Wrong credentials or too many attempts come back on the username: shown in the box above the form
 const authError = computed(() => (form.errors.username && form.username ? form.errors.username : null));
 const usernameError = computed(() => (authError.value ? null : form.errors.username));
@@ -72,10 +91,22 @@ const replay = (el: HTMLElement | null, cls: string) => {
     el.classList.add(cls);
 };
 
+// Holiday Season look: the first page after signing in shows a welcome toast (HolidayGarland); set before the visit, as onSuccess runs after that page mounts
+const markSignIn = (on: boolean) => {
+    try {
+        if (on && holiday.value) sessionStorage.setItem('season:signedIn', '1');
+        else sessionStorage.removeItem('season:signedIn');
+    } catch {
+        // Storage blocked: no welcome toast
+    }
+};
+
 const submit = () => {
+    markSignIn(true);
     form.post(route('login.store'), {
         onSuccess: () => storeRememberedUsername(form.remember ? form.username : ''),
         onError: () => {
+            markSignIn(false);
             nextTick(() => {
                 card.value?.classList.remove('login-rise');
                 replay(card.value, 'login-shake');
@@ -122,7 +153,9 @@ const switchTheme = () => {
     <div class="font-sans antialiased bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen md:h-[100dvh] md:overflow-hidden flex flex-col">
         <!-- Header -->
         <header class="bg-white dark:bg-gray-800 border-b-4 border-emerald-600 shadow-sm relative z-10 login-fade">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3">
+            <HolidayBackdrop :greeting="false" />
+            <HolidaySnow contained :count="14" :distance="90" :fall-from="3.5" :fall-to="7" />
+            <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3">
                 <img src="/benguetlogo.png" alt="Province of Benguet seal" class="w-11 h-11 object-contain" />
                 <img src="/bagongpilipinaslogo.png" alt="Bagong Pilipinas logo" class="w-11 h-11 object-contain" />
                 <div class="ml-1 leading-snug">
@@ -146,6 +179,7 @@ const switchTheme = () => {
             <div class="absolute inset-x-0 top-0 h-[46%] overflow-hidden bg-gradient-to-b from-emerald-50 to-gray-50 dark:from-gray-800 dark:to-gray-800">
                 <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(52,211,153,0.12),transparent_60%)]"></div>
             </div>
+            <HolidaySnow contained />
 
             <div class="relative w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-5 [@media(max-height:760px)]:pt-3 [@media(max-height:760px)]:pb-3 flex-1 min-h-0 flex flex-col">
                 <div class="hidden md:block flex-[1] max-h-16" aria-hidden="true"></div>
@@ -186,6 +220,14 @@ const switchTheme = () => {
                             </div>
                         </div>
 
+                        <!-- Holiday Season look: the season's greeting and one light line -->
+                        <div v-if="holiday" class="relative mt-4 rounded-lg border border-red-200 dark:border-red-900/60 bg-gradient-to-r from-red-50 via-white to-emerald-50 dark:from-red-950/40 dark:via-gray-800 dark:to-emerald-950/40 p-4 shadow-sm [@media(max-height:820px)]:hidden">
+                            <p class="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-red-700 dark:text-red-300">
+                                <i class="fas fa-star text-amber-500"></i> Maligayang Pasko at Manigong Bagong Taon {{ holiday.new_year }}
+                            </p>
+                            <p class="mt-1.5 text-sm italic text-gray-700 dark:text-gray-200 leading-relaxed">{{ holidayLine }}</p>
+                        </div>
+
                         <ul class="relative mt-6 [@media(max-height:760px)]:mt-4 flex flex-wrap gap-2" aria-label="Modules">
                             <li v-for="m in MODULES" :key="m.label" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
                                 <i class="fas text-[10px]" :class="m.icon"></i>{{ m.label }}
@@ -211,6 +253,9 @@ const switchTheme = () => {
                             <i class="fas fa-lock text-xs text-emerald-600 dark:text-emerald-400"></i>Authorized personnel only.
                         </p>
 
+                        <div v-if="signedOutLine" class="mt-5 p-3 rounded-lg border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200 text-[13px] login-drop">
+                            <i class="fas fa-star text-amber-500 mr-1.5"></i>{{ signedOutLine }}
+                        </div>
                         <div v-if="status" class="mt-5 p-3 rounded-lg border-l-4 border-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-300 text-[13px] login-drop">
                             {{ status }}
                         </div>

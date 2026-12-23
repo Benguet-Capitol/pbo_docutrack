@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Favorites;
 use App\Services\RoleService;
+use App\Support\Season;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,6 +40,8 @@ class HandleInertiaRequests extends Middleware
                 // Minutes of no requests before the session ends, for the "about to sign you out" warning (SessionTimeout.vue)
                 'session_lifetime' => (int) config('session.lifetime'),
             ],
+            // Holiday Season look (App\Support\Season): null outside its dates; active = false when this user turned it off
+            'season' => fn () => Season::forPage($request->user()),
             // The star's Favorites in the top bar, each re-checked against the user's permissions ([] before `migrate`)
             'favorites' => fn () => $request->user() ? Favorites::forUser($request->user()) : [],
             // The bell's count on every page (it then refreshes itself)

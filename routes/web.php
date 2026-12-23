@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile/holiday-look', [ProfileController::class, 'updateHolidayLook'])->name('profile.holiday_look');
     // PBO staff file and edit their own leaves and slips from their profile (the controller checks they are PBO staff)
     Route::post('/profile/filings/{module}/{id?}', [ProfileController::class, 'saveFiling'])->name('profile.filings.save')
         ->whereIn('module', ['leaves', 'pass-slips', 'time-slips', 'tardiness'])->middleware('throttle:30,1');

@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { markSignedOut } from '@/seasonal';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -103,7 +104,10 @@ async function stay() {
 
 // Unsaved create forms stay in the browser (useDraft), so signing in again offers them back
 const signInAgain = () => window.location.reload();
-const signOut = () => router.post(route('logout'));
+const signOut = () => {
+    markSignedOut();
+    router.post(route('logout'));
+};
 
 // Every answer from the server counts as contact: page visits, axios and fetch
 let timer: ReturnType<typeof setInterval> | undefined;

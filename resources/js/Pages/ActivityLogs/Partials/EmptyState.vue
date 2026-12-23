@@ -8,10 +8,12 @@
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">
             {{ filtered ? 'Try different filters' : 'Actions performed in the system will appear here' }}
         </p>
+        <HolidayLine />
     </div>
 </template>
 
 <script setup lang="ts">
+import HolidayLine from '@/Components/Seasonal/HolidayLine.vue';
 defineProps<{
     filtered: boolean;
 }>();
